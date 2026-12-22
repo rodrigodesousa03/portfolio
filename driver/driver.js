@@ -10,8 +10,7 @@
 const driverI18n = {
   pt: {
     nav: {
-      home: 'Início', about: 'Sobre', skills: 'Skills',
-      projects: 'Projetos Pessoais', education: 'Formação', contact: 'Contato', driver: 'Piloto'
+      career: 'Carreira', projects: 'Projetos', partner: 'Parcerias', driver: 'Piloto', cv: 'Currículo'
     },
     hero: {
       tag: 'Perfil do piloto',
@@ -100,8 +99,7 @@ const driverI18n = {
   },
   en: {
     nav: {
-      home: 'Home', about: 'About', skills: 'Skills',
-      projects: 'Personal Projects', education: 'Education', contact: 'Contact', driver: 'Driver'
+      career: 'Career', projects: 'Projects', partner: 'Work together', driver: 'Driver', cv: 'Résumé'
     },
     hero: {
       tag: 'Driver profile',

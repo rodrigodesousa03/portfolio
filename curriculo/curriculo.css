@@ -1,0 +1,34 @@
+/* Currículo: na tela segue o site; impresso, cabe em uma folha A4 */
+.cv { max-width: 900px; margin: 0 auto; padding: clamp(36px, 6vw, 72px) var(--gutter); }
+.cv header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; padding-bottom: 24px; border-bottom: 8px solid var(--orange); }
+.cv h1 { font-size: clamp(2.1rem, 5.4vw, 3.6rem); }
+.cv-role { margin-top: 8px; font-size: 1.25rem; font-weight: 700; }
+.cv-contact { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.cv section { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px 28px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.cv h2 { font-size: 1.1rem; font-stretch: 100%; letter-spacing: 0; line-height: 1.45; }
+.cv li { display: flex; justify-content: space-between; gap: 4px 24px; line-height: 1.45; }
+.cv li + li, .cv dl div + div { margin-top: 10px; }
+.cv-date { flex: none; color: var(--text-dim); }
+.cv dl div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 0 16px; }
+.cv dt { font-weight: 700; }
+
+@media (max-width: 720px) {
+  .cv header, .cv section, .cv dl div { grid-template-columns: minmax(0, 1fr); }
+  .cv li { flex-direction: column; }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm 15mm; }
+  html { font-size: 11pt; }
+  body { font-size: 10pt; line-height: 1.42; }
+  .navbar, .footer, .cv .btn { display: none; }
+  .cv { max-width: none; padding: 0; }
+  .cv header { padding-bottom: 12px; border-bottom-width: 5px; gap: 10px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cv h1 { font-size: 26pt; }
+  .cv section { grid-template-columns: 34mm minmax(0, 1fr); padding: 13px 0; break-inside: avoid; }
+  .cv section:last-child { border: 0; }
+  .cv li { flex-direction: row; }
+  .cv dl div { grid-template-columns: 11em minmax(0, 1fr); }
+  .cv li + li, .cv dl div + div { margin-top: 6px; }
+  .cv a { text-decoration: none; }
+}

@@ -107,7 +107,7 @@
   // próprio agrupamento por Pista feito com base em Etapas.csv (computeByCircuito),
   // que é sempre confiável. Ver computeTop3Circuitos() abaixo.
   async function loadDriverData() {
-    const etapasTxt = await fetch('../data/estatisticas-etapas.csv').then(r => r.text());
+    const etapasTxt = await fetch(((window.siteConfig || {}).basePath || '') + 'data/estatisticas-etapas.csv').then(r => r.text());
     const etapas = parseCSVSimple(etapasTxt).filter(isValidRow);
     return { etapas };
   }

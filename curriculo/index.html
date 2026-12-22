@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Currículo | Rodrigo de Sousa</title>
+  <meta name="description" content="Currículo de Rodrigo de Sousa, engenheiro de software especialista em backend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="curriculo.css" />
+  <link rel="icon" type="image/x-icon" href="../favicon.ico" />
+</head>
+<body>
+  <div id="header-placeholder"></div>
+
+  <main class="cv">
+    <header>
+      <div>
+        <h1>Rodrigo de Sousa</h1>
+        <p class="cv-role" data-i18n="cv.role">Engenheiro de Software Especialista</p>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="window.print()" data-i18n="cv.print">Imprimir ou salvar em PDF</button>
+      <p class="cv-contact">
+        <span>Barueri, São Paulo</span>
+        <a href="mailto:rdsousa91@gmail.com">rdsousa91@gmail.com</a>
+        <a href="https://www.linkedin.com/in/rodrigodesousa03">linkedin.com/in/rodrigodesousa03</a>
+        <a href="https://github.com/rodrigodesousa03">github.com/rodrigodesousa03</a>
+      </p>
+    </header>
+
+    <section>
+      <h2 data-i18n="cv.summaryTitle">Resumo</h2>
+      <p data-i18n="cv.summary">Engenheiro de software com mais de 10 anos de experiência em backend, especializado em Go, Java, microserviços e APIs de alto desempenho. Forte domínio de mensageria, bancos relacionais e não relacionais e práticas de DevOps e Cloud. Já atuei como líder técnico.</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="cv.expTitle">Experiência</h2>
+      <ol>
+        <li>
+          <div><strong>PicPay</strong>, <span data-i18n="jobs.j1Role">Engenheiro de Software Especialista</span></div>
+          <span class="cv-date" data-i18n="jobs.j1Date">ago/2026 a hoje</span>
+        </li>
+        <li>
+          <div><strong>PicPay</strong>, <span data-i18n="jobs.j2Role">Analista de Desenvolvimento de Sistemas Sênior</span></div>
+          <span class="cv-date" data-i18n="jobs.j2Date">ago/2024 a ago/2026</span>
+        </li>
+        <li>
+          <div><strong>NAPP</strong>, <span data-i18n="jobs.j3Role">Líder Técnico</span></div>
+          <span class="cv-date" data-i18n="jobs.j3Date">nov/2022 a ago/2024</span>
+        </li>
+        <li>
+          <div><strong>NAPP</strong>, <span data-i18n="jobs.j4Role">Engenheiro de Software Sênior</span></div>
+          <span class="cv-date" data-i18n="jobs.j4Date">abr/2022 a nov/2022</span>
+        </li>
+        <li>
+          <div><strong>Getnet Brasil</strong>, <span data-i18n="jobs.j5Role">Analista Desenvolvedor Sênior</span></div>
+          <span class="cv-date" data-i18n="jobs.j5Date">jul/2021 a abr/2022</span>
+        </li>
+        <li>
+          <div><strong>DOit SA</strong>, <span data-i18n="jobs.j6Role">Java Developer</span></div>
+          <span class="cv-date" data-i18n="jobs.j6Date">ago/2015 a jul/2021</span>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2 data-i18n="stack.title">Stack</h2>
+      <dl>
+        <div><dt data-i18n="stack.main">Principais</dt><dd>Go, Java, Spring Boot, REST</dd></div>
+        <div><dt data-i18n="stack.data">Dados</dt><dd>PostgreSQL, MySQL, MongoDB</dd></div>
+        <div><dt data-i18n="stack.msg">Mensageria</dt><dd>Kafka, SQS, SNS</dd></div>
+        <div><dt data-i18n="stack.ops">Entrega e operação</dt><dd>CI/CD, GCP, Dynatrace, Grafana</dd></div>
+        <div><dt data-i18n="stack.other">Também uso</dt><dd>TDD, Python, Maven, Git</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2 data-i18n="cv.projTitle">Projetos pessoais</h2>
+      <ul>
+        <li><div><strong>Race Hub.</strong> <span data-i18n="cv.hub">Sistema de gerenciamento e exibição de resultados de corridas virtuais. Go, REST API.</span></div></li>
+        <li><div><strong>Race Results.</strong> <span data-i18n="cv.res">Ferramenta que transforma logs de simuladores em resultados formatados. Java, 37 releases.</span></div></li>
+        <li><div><strong>Grip Racing.</strong> <span data-i18n="cv.grip">Site oficial da equipe Grip Racing. HTML, CSS e JavaScript.</span></div></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 data-i18n="carreira.eduTitle">Formação</h2>
+      <ol>
+        <li>
+          <div><strong data-i18n="edu.e1">Pós-graduação em Desenvolvimento e Gestão de Projetos em Fábrica de Software</strong><br />Fatec Ourinhos</div>
+          <span class="cv-date">2014–2015</span>
+        </li>
+        <li>
+          <div><strong data-i18n="edu.e2">Bacharelado em Sistemas de Informação</strong><br />UniFio, Faculdades Integradas de Ourinhos</div>
+          <span class="cv-date">2009–2012</span>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <div id="footer-placeholder"></div>
+  <script>window.siteConfig = { page: 'curriculo', basePath: '../', active: 'cv' };</script>
+  <script src="../components/header.js"></script>
+  <script src="../components/footer.js"></script>
+  <script src="../script.js"></script>
+</body>
+</html>
