@@ -112,7 +112,7 @@ const i18nData = {
       other: "Também uso Python, Maven e Git."
     },
     contato: {
-      title: "Vamos conversar?",
+      title: "Vamos conquistar juntos?",
       lead: "Uma vaga, um sistema para construir ou um problema técnico para resolver: me conte em poucas linhas.",
       copy: "Copiar e-mail",
       copied: "E-mail copiado",
@@ -137,6 +137,7 @@ const i18nData = {
       back: "voltar à largada",
       skip: "clique para pular",
       map: "Mapa do site",
+      you: "Você",
       r1: "Desenvolvedor júnior",
       r2: "Desenvolvedor júnior",
       r3: "Desenvolvedor pleno",
@@ -277,7 +278,7 @@ const i18nData = {
       other: "I also use Python, Maven and Git."
     },
     contato: {
-      title: "Shall we talk?",
+      title: "Shall we win together?",
       lead: "A role, a system to build or a technical problem to solve: tell me about it in a few lines.",
       copy: "Copy email",
       copied: "Email copied",
@@ -302,6 +303,7 @@ const i18nData = {
       back: "back to the start",
       skip: "click to skip",
       map: "Site map",
+      you: "You",
       r1: "Junior developer",
       r2: "Junior developer",
       r3: "Mid-level developer",

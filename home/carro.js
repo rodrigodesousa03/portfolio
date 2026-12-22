@@ -38,7 +38,7 @@ function loft(rows, cols, fn) {                    // fn(i, j) -> [x, y, z, u, v
 }
 const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 
-function painted(o, head, body) {                  // tinta com desenho feito no próprio shader, nítido de perto
+export function painted(o, head, body) {                  // tinta com desenho feito no próprio shader, nítido de perto
   const m = new T.MeshPhysicalMaterial({ roughness: .3, metalness: .15, clearcoat: 1, clearcoatRoughness: .06, ...o });
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec2 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vQ=uv;');

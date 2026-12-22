@@ -3,6 +3,7 @@
 import * as T from './three.js';
 import { makeCar } from './carro.js';
 import LOGOS from './logos.js';
+import { makePodium, SCENE, PARTY } from './podio.js';
 
 
 const txt = k => window.siteText('volta.' + k);
@@ -14,8 +15,8 @@ const JOBS = [
 const years = ([, a, z]) => a === z ? `${a}` : `${a} ${txt('to')} ${z ?? txt('now')}`;
 
 // cada seção do site é um ponto da volta: id, chave do nome no pórtico, número do setor, posição
-const SECTORS = [['carreira', 's1', 1, .262], ['projetos', 's2', 2, .437], ['tecnologias', 's3', 3, .613]];
-const FINISH = .965;
+const SECTORS = [['carreira', 's1', 1, .262], ['projetos', 's2', 2, .437], ['tecnologias', 's3', 3, .6]];
+const FINISH = .965, PARK = .971, POD = .99, SIDE = 13.5, FACE = -.87;   // bandeirada, ponto em que a chegada começa e pódio
 const LEN = 1200;                            // comprimento aproximado, em metros
 
 // ------------------------------------------------------------ pista
@@ -57,6 +58,13 @@ export function start() {
   const M = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .85, ...o });
   const glow = (color, k = 1) => new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(k), toneMapped: false });
 
+  // entrada dos boxes: onde a pista vira à direita, o carro segue em frente até a garagem
+  const PIT = SECTORS[2][3] + .002, pit = (() => {
+    const f = frame(PIT), g = frame(PIT + .012), y = f.t.y; const q = (d, x, k) => { const p = at(f, x, 0, 0).add(f.t.clone().setY(0).normalize().multiplyScalar(d)); p.y = f.p.y + y * k; return p; };
+    return { q, f, g };
+  })();
+  const yard = i => i / N > POD - .026 && i / N < POD + .011, podAt = at(frame(POD), SIDE);
+  const gapAt = i => i / N > PIT + .006 && i / N < PIT + .058;
   // faixa contínua que acompanha a pista, entre as distâncias a e b do eixo
   const N = 1100;
   const F = Array.from({ length: N + 1 }, (_, i) => frame(i / N));
@@ -86,17 +94,28 @@ export function start() {
   strip(-24, 24, -.35, M(0x10151a, { roughness: 1 }));
   strip(-14, 14, -.12, M(0x1b2420, { roughness: 1 }));
   strip(-6.5, 6.5, 0, M(0xffffff, { map: asphalt, roughness: .62 }));
-  strip(-6.35, -6.1, .012, M(0xe8e6e0)); strip(6.1, 6.35, .012, M(0xe8e6e0));
+  strip(-6.35, -6.1, .012, M(0xe8e6e0), { skip: i => gapAt(i) }); strip(6.1, 6.35, .012, M(0xe8e6e0), { skip: yard });
+  strip(6.3, 26, .022, M(0x343841, { roughness: .8 }), { skip: i => !yard(i) }); strip(26, 26, 0, M(0xb9bec8, { metalness: .5, roughness: .4 }), { y2: .85, skip: i => !yard(i) });   // pátio do pódio, fora da pista
   const curb = i => (Math.floor(i / 2) % 2 ? [1, .28, .03] : [.92, .9, .87]);
-  strip(-7.7, -6.5, .02, M(0xffffff, { vertexColors: true }), { color: curb, skip: i => Math.abs(bend[i]) < .07 });
-  strip(6.5, 7.7, .02, M(0xffffff, { vertexColors: true }), { color: curb, skip: i => Math.abs(bend[i]) < .07 });
+  strip(-7.7, -6.5, .02, M(0xffffff, { vertexColors: true }), { color: curb, skip: i => Math.abs(bend[i]) < .07 || gapAt(i) });
+  strip(6.5, 7.7, .02, M(0xffffff, { vertexColors: true }), { color: curb, skip: i => Math.abs(bend[i]) < .07 || yard(i) });
   // traçado ideal: abre, fecha na curva, abre
   const smooth = bend.map((_, i) => { let s = 0; for (let k = -26; k <= 26; k++) s += bend[(i + k + N) % N]; return s / 53; });
   const line = i => T.MathUtils.clamp(-smooth[i % N] * 24, -3.6, 3.6);
   const xAt = u => { const i = mod(u) * N, a = Math.floor(i); return T.MathUtils.lerp(line(a), line(a + 1), i - a); };
+  const x0 = xAt(PIT), pc = new T.CatmullRomCurve3([pit.q(0, x0, 0), pit.q(12, x0 - .3, 12), pit.q(26, x0 - 2.2, 22), pit.q(42, x0 - 4.2, 28), pit.q(56, x0 - 4.6, 29), pit.q(66, x0 - 4.6, 29)], false, 'centripetal'), PL = pc.getLength(), PEND = PIT + PL / LEN;
+  // caminho do carro: a pista, menos no trecho em que ele entra nos boxes
+  const inPit = u => u > PIT && u < PEND + .06;
+  function way(u) {
+    if (!inPit(u)) return frame(u);
+    const d = (u - PIT) * LEN, k = Math.min(1, d / PL), p = pc.getPointAt(k), t = pc.getTangentAt(k); if (d > PL) p.addScaledVector(t, d - PL);
+    return { p, t, s: new T.Vector3().crossVectors(t, UP).normalize() };
+  }
+  const xw = u => inPit(u) ? 0 : xAt(u);
+  const nearPit = (p, d) => { for (let k = 0; k <= 1; k += .05) if (pc.getPointAt(k).distanceTo(p) < d) return true; return false; };
   strip(i => line(i) - .09, i => line(i) + .09, .03, glow(0xff7a1a, 1.25));
   // muros e guard-rail
-  strip(-11.5, -11.5, 0, M(0xb9bec8, { metalness: .5, roughness: .4 }), { y2: .85 }); strip(11.5, 11.5, 0, M(0xb9bec8, { metalness: .5, roughness: .4 }), { y2: .85 });
+  strip(-11.5, -11.5, 0, M(0xb9bec8, { metalness: .5, roughness: .4 }), { y2: .85, skip: gapAt }); strip(11.5, 11.5, 0, M(0xb9bec8, { metalness: .5, roughness: .4 }), { y2: .85, skip: yard });
 
   // chão e morros
   const ground = new T.Mesh(new T.CircleGeometry(690, 40), M(0x0c1013, { roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -3; scene.add(ground);
@@ -110,7 +129,7 @@ export function start() {
   const add = (color, opacity) => ({ map: halo, color, opacity, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });
   const n = 46, pole = new T.InstancedMesh(new T.CylinderGeometry(.09, .14, 9, 6), M(0x3a3f49, { metalness: .6, roughness: .5 }), n), lamp = new T.InstancedMesh(new T.BoxGeometry(1.8, .12, .5), glow(0xfff0d6, 1.7), n), pool = new T.InstancedMesh(new T.PlaneGeometry(22, 22).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ ...add(0xffd9a8, .3), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), n), o3 = new T.Object3D();
   for (let i = 0; i < n; i++) {
-    const f = frame((i + .5) / n), s = i % 2 && (i + .5) / n > .25 ? 1 : -1; o3.rotation.set(0, Math.atan2(f.t.x, f.t.z), 0); o3.scale.set(1, 1, 1);
+    const f = frame((i + .5) / n), s = i % 2 && (i + .5) / n > .25 ? 1 : -1; o3.rotation.set(0, Math.atan2(f.t.x, f.t.z), 0); o3.scale.set(1, 1, 1); if (nearPit(at(f, 12.4 * s), 13) || (s > 0 && yard((i + .5) / n * N))) { o3.scale.setScalar(0); o3.updateMatrix(); for (const m of [pole, lamp, pool]) m.setMatrixAt(i, o3.matrix); continue; }
     o3.position.copy(at(f, 12.4 * s, 4.5)); o3.updateMatrix(); pole.setMatrixAt(i, o3.matrix);
     o3.position.copy(at(f, 11.2 * s, 9)); o3.updateMatrix(); lamp.setMatrixAt(i, o3.matrix);
     o3.position.copy(at(f, 4 * s, .06)); o3.lookAt(o3.position.clone().add(f.t)); o3.scale.set(.62, 1, .5); o3.updateMatrix(); pool.setMatrixAt(i, o3.matrix);
@@ -121,7 +140,7 @@ export function start() {
   // árvores em silhueta
   const tree = new T.InstancedMesh(new T.ConeGeometry(2.4, 9, 7), M(0x141d1b, { roughness: 1 }), 260); let q = 0;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  while (q < 260) { const f = frame(rnd()), p = at(f, (rnd() < .5 ? -1 : 1) * (19 + rnd() * 42), 0); if (F.every((g, i) => i % 12 || g.p.distanceTo(p) > 17)) { const s = .6 + rnd() * .9; o3.position.set(p.x, p.y + 4 * s - 1, p.z); o3.rotation.set(0, 0, 0); o3.scale.set(s, s * (.8 + rnd() * .5), s); o3.updateMatrix(); tree.setMatrixAt(q++, o3.matrix); } }
+  while (q < 260) { const f = frame(rnd()), p = at(f, (rnd() < .5 ? -1 : 1) * (19 + rnd() * 42), 0); if (F.every((g, i) => i % 12 || g.p.distanceTo(p) > 17) && !nearPit(p, 27) && podAt.distanceTo(p) > 21) { const s = .6 + rnd() * .9; o3.position.set(p.x, p.y + 4 * s - 1, p.z); o3.rotation.set(0, 0, 0); o3.scale.set(s, s * (.8 + rnd() * .5), s); o3.updateMatrix(); tree.setMatrixAt(q++, o3.matrix); } }
   tree.frustumCulled = false; scene.add(tree);
 
   // ---------------------------------------------------------- túneis: um depois de cada pórtico, onde o conteúdo da seção aparece
@@ -139,7 +158,7 @@ export function start() {
     const face = new T.Shape([[-24, -1], [-24, 3.5], [-13, 9.6], [13, 9.6], [24, 3.5], [24, -1]].map(p => new T.Vector2(...p))); face.holes.push(new T.Path(inner.slice().reverse().map(p => new T.Vector2(...p))));
     const fg = new T.ExtrudeGeometry(face, { depth: 1, bevelEnabled: false }), rim = new T.TubeGeometry(new T.CatmullRomCurve3(prof(9.25, 3.4, 4.2).slice(1, -1).map(([x, y]) => new T.Vector3(x, y, 0)).concat([new T.Vector3(9.25, .1, 0)]).reverse().concat([new T.Vector3(-9.25, .1, 0)]), false, 'centripetal'), 80, .1, 6), hot = glow(0xff7a1a, 1.5);
     const mouth = (u, back) => { const g = new T.Group(); g.add(new T.Mesh(fg, conc)); const e = new T.Mesh(rim, hot); e.position.z = back ? -.1 : 1.1; g.add(e); place(g, u); };
-    const S = SECTORS.map(x => x[3]), tubes = [[S[0] + .013, S[1] - .046], [S[1] + .013, S[2] - .046], [S[2] + .013, S[2] + .075], [FINISH - .125, FINISH - .046]];
+    const S = SECTORS.map(x => x[3]), tubes = [[S[0] + .013, S[1] - .046], [S[1] + .013, S[2] - .046], [FINISH - .125, FINISH - .046]];
     const dash = new T.BoxGeometry(.34, .1, 2.6), bulbs = [];
     for (const [a, b] of tubes) { sweep(inner, a, b, mIn); sweep(outer, a, b, mOut); mouth(a); mouth(b, true); for (let q = a + .002; q < b - .001; q += 6 / LEN) bulbs.push(q); }
     const lum = (mat, geo, x, y) => { const m = new T.InstancedMesh(geo, mat, bulbs.length * 2); bulbs.forEach((q, i) => { const f = frame(q); [-1, 1].forEach((sd, k) => { o3.position.copy(at(f, x * sd, y)); o3.scale.set(1, 1, 1); o3.rotation.set(0, 0, 0); o3.lookAt(o3.position.clone().add(f.t)); o3.updateMatrix(); m.setMatrixAt(i * 2 + k, o3.matrix); }); }); m.frustumCulled = false; scene.add(m); };
@@ -166,6 +185,28 @@ export function start() {
   const arches = SECTORS.map(([, name, n, u], i) => { const hot = i === 2; return gantry(u, hot, (x, w, h) => {
     x.fillStyle = hot ? '#ff7a1a' : '#11151b'; x.fillRect(0, 0, w, h); x.fillStyle = hot ? '#17100a' : '#f6f2ec'; x.textBaseline = 'middle';
     x.font = `750 168px ${FONT}`; x.fillText(txt(name), 60, h / 2 + 10); x.textAlign = 'right'; x.font = `600 92px ${FONT}`; x.fillStyle = hot ? '#17100a' : '#ff8a35'; x.fillText(`${txt('sector')} ${n}`, w - 60, h / 2 + 8); }); });
+  // garagem dos boxes
+  {
+    const lane = (a, b, y, mat, k0 = 0, k1 = 1) => { const n = 50, v = [], uv = [], ix = []; for (let i = 0; i <= n; i++) { const k = k0 + (k1 - k0) * i / n, p = pc.getPointAt(k), t = pc.getTangentAt(k), sd = new T.Vector3().crossVectors(t, UP).normalize(); for (const x of [a, b]) { const q = p.clone().addScaledVector(sd, x); v.push(q.x, q.y + y, q.z); } uv.push(0, k * PL / 8, 1, k * PL / 8); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); mat.side = T.DoubleSide; scene.add(new T.Mesh(g, mat)); };
+    lane(-26, 11, -.09, M(0x33363e, { roughness: .75 }), .16, 1); lane(-4.6, -4.45, -.05, M(0xe8e6e0), .3, .82); lane(4.45, 4.6, -.05, M(0xe8e6e0), .42, .82); lane(-.09, .09, -.03, glow(0xff7a1a, 1.2), 0, .97);
+    const e = pc.getPointAt(1), t = pc.getTangentAt(1), g = new T.Group(); g.position.copy(e).addScaledVector(t, -7); g.rotation.y = Math.atan2(-t.x, -t.z); scene.add(g);   // z = 0 é a porta; o carro para 7 m para dentro
+    const put = (w, h, d, mat, x, y, z) => box(w, h, d, mat, x, y, z, g), wall = M(0x4b515d, { roughness: .8 }), dk = M(0x1b1f27, { roughness: .8 }), hot = glow(0xff7a1a, 1.4), lit = glow(0xfff0dc, 2);
+    put(46, .2, 28, M(0x3a3e47, { roughness: .7 }), 0, -.14, -3);
+    for (let i = -2; i <= 2; i++) {
+      if (i) { put(6.7, 4.2, .15, M(0x6a7180, { roughness: .6, metalness: .3 }), i * 7.5, 2.1, -.5); for (let y = .5; y < 4.2; y += .52) put(6.7, .05, .06, dk, i * 7.5, y, -.4); }
+      put(6.7, .16, .1, i ? wall : hot, i * 7.5, 4.28, .12);
+    }
+    for (let i = -3; i < 3; i++) put(.8, 4.4, 1.2, wall, i * 7.5 + 3.75, 2.2, 0);
+    put(38.4, 2.1, 11, wall, 0, 5.4, -5.1); put(39, .25, 13, dk, 0, 6.55, -4.4); put(38.4, .09, .1, hot, 0, 4.5, .45); put(38.4, 3.2, 8, M(0x2a2f39, { roughness: .5 }), 0, 8.2, -6.5); put(36, 1.5, .1, glow(0xffc98e, .75), 0, 8.2, -2.46); for (let x = -18; x <= 18; x += 3) put(.12, 1.6, .16, dk, x, 8.2, -2.42);
+    // box aberto, como o da cena seguinte
+    put(7, 4.4, .2, dk, 0, 2.2, -10.4); for (const x of [-3.5, 3.5]) put(.15, 4.4, 10.4, dk, x, 2.2, -5.2); put(6.8, .22, .06, hot, 0, 1.15, -10.26); for (const x of [-3.4, 3.4]) put(.05, .22, 9.8, hot, x, 1.15, -5.2); for (const z of [-2, -5, -8]) for (const x of [-1.7, 1.7]) put(1.9, .06, .14, lit, x, 4.3, z);
+    for (const [x, h] of [[-2.6, 1.1], [-1.6, .85], [2.5, 1.2]]) put(.85, h, .5, M(0x353c49), x, h / 2, -9.9);
+    const bay = new T.PointLight(0xffe2ba, 60, 17, 1.6); bay.position.set(0, 3.9, -4); g.add(bay);
+    const spill = new T.Mesh(new T.PlaneGeometry(12, 15).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ ...add(0xffb070, .5), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); spill.position.set(0, .02, 3); g.add(spill);
+    const nm = new T.Mesh(new T.PlaneGeometry(11, 1.35), new T.MeshBasicMaterial({ toneMapped: false })); nm.position.set(0, 5.35, .43); g.add(nm);
+    signs.push(() => { nm.material.map?.dispose(); nm.material.map = paint(1408, 173, (x, w, h) => { x.fillStyle = '#ff7a1a'; x.fillRect(0, 0, w, h); x.fillStyle = '#17100a'; x.font = `750 124px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Rodrigo de Sousa', w / 2, h / 2 + 7); }); nm.material.needsUpdate = true; });
+  }
+  const pod = makePodium({ paint, signs, font: FONT, txt }); place(pod.root, POD); pod.root.translateX(SIDE); pod.root.rotateY(FACE); pod.root.updateMatrixWorld(true); (self.requestIdleCallback || setTimeout)(() => pod.build(), { timeout: 6000 });
   // placas à beira da pista: por onde passei, da primeira empresa até a atual
   const pics = Object.fromEntries(Object.entries(LOGOS).map(([k, src]) => [k, Object.assign(new Image(), { src })]));
   const boards = [];
@@ -181,7 +222,7 @@ export function start() {
       else { x.font = `750 190px ${FONT}`; x.fillText(j[0], w / 2, 170); }
       x.fillStyle = '#f6f2ec'; x.font = `600 48px ${FONT}`; x.textAlign = 'left'; x.fillText(txt('r' + (i + 1)), 32, 388, 640); x.textAlign = 'right'; x.fillStyle = '#ff8a35'; x.fillText(years(j), w - 32, 388, 300);
     }); face.material.needsUpdate = true; };
-    boards.push({ face, u: .04 + i * .0315, m: face.material, j, n: i + 1 });
+    boards.push({ g, face, u: .04 + i * .0315, m: face.material, j, n: i + 1 });
     signs.push(pt); img?.decode().then(() => { pt(); dirty = true; }, () => {});
   });
   // faixa com todas as empresas no pórtico da Carreira
@@ -229,8 +270,8 @@ export function start() {
     R.setPixelRatio(Math.min(devicePixelRatio, wide ? 1.6 : 1.5) * quality); R.setSize(W, H, false);
     cam.aspect = W / H; cam.fov = fov0 = wide ? 42 : 63; cam.setViewOffset(W, H, wide ? -W * .17 : 0, wide ? H * .045 : H * .19, W, H); cam.updateProjectionMatrix();
     // a cada seção o carro chega perto do pórtico; enquanto o painel cobre a tela, ele segue até a próxima
-    const top = e => e.getBoundingClientRect().top + scrollY, U = [0, ...SECTORS.map(x => x[3]), FINISH]; keys = []; covers = panels.map(p => [top(p) - 60, top(p) + p.offsetHeight - H]);
-    secs.forEach((e, i) => { const y = Math.max(0, top(e)); if (i > 1) keys.push({ y: Math.max(covers[i - 2][0] + 1, covers[i - 2][1]), u: U[i] - .062 }); keys.push({ y, u: i ? U[i] - .021 : 0 }); if (i && covers[i - 1]) keys.push({ y: covers[i - 1][0], u: U[i] + .036 }); }); covers = covers.filter((_, i) => panels[i].id === 'boxes'); dirty = true;
+    const top = e => e.getBoundingClientRect().top + scrollY, U = [0, ...SECTORS.map(x => x[3]), PARK + .021]; keys = []; covers = panels.map(p => [top(p) - 60, top(p) + p.offsetHeight - H]);
+    secs.forEach((e, i) => { const y = Math.max(0, top(e)); if (i > 1) keys.push({ y: Math.max(covers[i - 2][0] + 1, covers[i - 2][1]), u: U[i] - .062 }); keys.push({ y, u: i ? U[i] - .021 : 0 }); if (i && covers[i - 1]) keys.push({ y: covers[i - 1][0], u: i === 3 ? PEND : U[i] + .036 }); }); covers = covers.filter((_, i) => panels[i].id === 'boxes'); dirty = true;
   }
   const ease = t => t * t * (3 - 2 * t);
   function target() {
@@ -239,15 +280,24 @@ export function start() {
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)'); let u = 0, last = 0, roll = 0, v = 0, brake = 0, pan = 0, see = null, intro = still.matches || location.hash || scrollY > 40 ? 0 : 1, px = 0, py = 0, mx = 0, my = 0;
   const dusk = q => { const w = mod(q); return Math.min(1, w * 1.35) * (1 - T.MathUtils.smoothstep(w, .97, .998)); };   // anoitece ao longo da volta
+  // chegada: o carro vai para a vaga, a câmera para na frente do pódio
+  const hud = document.getElementById('hud'); let ft = 0, blend = 0, gone = false; const podQ = new T.Quaternion(), camQ = new T.Quaternion(), look = new T.Matrix4();
+  function finale(dt) {
+    const e = ease(blend), l = pod.root.worldToLocal(car.position.clone()), p = pod.park(ft, l.x, l.z, way(u).t.clone().applyQuaternion(pod.root.quaternion.clone().invert())), k = blend < 1 && ft > SCENE ? e : 1;
+    car.position.lerp(pod.root.localToWorld(new T.Vector3(p.x, .02, p.z)), k); podQ.setFromAxisAngle(UP, p.a).premultiply(pod.root.quaternion); car.quaternion.slerp(podQ, k);
+    wheels.forEach(w => w.rotation.x += w.userData.dir * (1 - p.done) * dt * 40);
+    const h = 1 - ease(T.MathUtils.clamp((ft - 4.3) / 2, 0, 1)), c = ease(T.MathUtils.clamp(ft / 3.2, 0, 1)) * e, pos = pod.root.localToWorld(wide ? new T.Vector3(-3.4 - .2 * h + mx * .8, 1.95 + .3 * h - my * .3, 13 + 4.8 * h) : new T.Vector3(-.5, 1.9, 10.2)), to = pod.root.localToWorld(new T.Vector3(wide ? -2.2 - .2 * h : .1, wide ? 1.75 : 1.5, 0));
+    camQ.setFromRotationMatrix(look.lookAt(pos, to, UP)); cam.position.lerp(pos, c); cam.quaternion.slerp(camQ, c); pod.update(ft, dt);
+  }
   function draw(dt) {
-    const f = frame(u), x = xAt(u), g = frame(u + .004); car.position.copy(at(f, x, .02));
-    const ahead = at(g, xAt(u + .004), .02); car.lookAt(car.position.clone().multiplyScalar(2).sub(ahead));  // a frente é -z
+    const f = way(u), x = xw(u), g = way(u + .004); car.position.copy(at(f, x, .02));
+    const ahead = at(g, xw(u + .004), .02); car.lookAt(car.position.clone().multiplyScalar(2).sub(ahead));  // a frente é -z
     wheels.forEach(w => w.rotation.x = w.userData.dir * u * LEN / .345);
-    const cv = frame(u + .006).t.clone().cross(f.t).y; steer.forEach(h => h.rotation.y = (h.position.x < 0 ? Math.PI : 0) - T.MathUtils.clamp(cv * 2.2, -.4, .4));
-    const b = frame(u - (wide ? .0082 : .0092)), l = frame(u + .013);
+    const cv = way(u + .006).t.clone().cross(f.t).y; steer.forEach(h => h.rotation.y = (h.position.x < 0 ? Math.PI : 0) - T.MathUtils.clamp(cv * 2.2, -.4, .4));
+    const b = way(u - (wide ? .0082 : .0092)), l = way(u + .013);
     const hero = Math.max(0, 1 - mod(u) / .03, 1 - (1 - mod(u)) / .03) * (1 - .85 * pan), side = hero * (wide ? 3.4 : 2.6);
-    cam.position.copy(at(b, xAt(u) * .75 - side, 2.45 - hero * .95, hero * 1.1 + 1.2)); if (!drive) pan *= .92;
-    const aim = at(l, xAt(u + .013) * .5 + pan * (wide ? 2.6 : 1.4), 1.9 - hero * .3 + pan * .5).lerp(car.position.clone().addScaledVector(UP, 1).addScaledVector(f.s, wide ? .75 : 0), hero * (wide ? .97 : .9));
+    cam.position.copy(at(b, xw(u) * .75 - side, 2.45 - hero * .95, hero * 1.1 + 1.2)); if (!drive) pan *= .92;
+    const aim = at(l, xw(u + .013) * .5 + pan * (wide ? 2.6 : 1.4), 1.9 - hero * .3 + pan * .5).lerp(car.position.clone().addScaledVector(UP, 1).addScaledVector(f.s, wide ? .75 : 0), hero * (wide ? .97 : .9));
     const nb = pan > .01 && boards.find(b => b.u > u + .008);
     if (nb) { const p = nb.face.getWorldPosition(new T.Vector3()).sub(cam.position).setLength(aim.distanceTo(cam.position)).add(cam.position); see = see ? see.lerp(p.sub(cam.position), go1(dt, 2)) : p.sub(cam.position); aim.lerp(see.clone().add(cam.position), pan * (wide ? .15 : .42)); } else see = null;
     cam.lookAt(aim); cam.rotateZ(roll);
@@ -257,13 +307,16 @@ export function start() {
       const k = intro * intro * (3 - 2 * intro), o = cam.position.clone().sub(car.position).applyAxisAngle(UP, -2.5 * k); cam.position.copy(car.position).add(o); cam.position.y -= .5 * k;
       const q = cam.quaternion.clone(); cam.lookAt(car.position.clone().addScaledVector(UP, .75)); cam.quaternion.slerp(q, 1 - Math.min(1, k * 4));
     }
+    if (mod(u) < .5) gone = false; pod.root.visible = mod(u) > .6 && !gone; boards.forEach(b => b.g.visible = !pod.root.visible);
     const fast = Math.min(1, Math.abs(v) / 80);
     if (!still.matches) {
       cam.translateX(mx * .5); cam.translateY(-my * .25 + Math.sin(performance.now() * .05) * .012 * fast);
       cam.fov = fov0 + 13 * fast; cam.updateProjectionMatrix();
       car.rotateX(T.MathUtils.clamp(brake * .02, -.012, .02)); car.rotateZ(T.MathUtils.clamp(-cv * v * .012, -.035, .035));
     }
-    trails.forEach(m => { m.material.opacity = fast * .85; m.visible = fast > .03; if (!m.visible) return; const p = m.geometry.attributes.position; for (let i = 0; i <= TR; i++) { const w = u - Math.sign(v || 1) * (.0019 + i / TR * .017 * fast), q = at(frame(w), xAt(w) + m.userData.x, .8); p.setXYZ(i * 2, q.x, q.y - .022, q.z); p.setXYZ(i * 2 + 1, q.x, q.y + .022, q.z); } p.needsUpdate = true; });
+    beam.intensity = 260 * (1 - .93 * (inPit(u) ? T.MathUtils.smoothstep((u - PIT) * LEN, PL - 24, PL - 6) : 0));   // farol baixo dentro da garagem
+    if (blend > 0) finale(dt); hud.classList.toggle('podio', blend > 0);
+    trails.forEach(m => { m.material.opacity = fast * .85; m.visible = fast > .03; if (!m.visible) return; const p = m.geometry.attributes.position; for (let i = 0; i <= TR; i++) { const w = u - Math.sign(v || 1) * (.0019 + i / TR * .017 * fast), q = at(way(w), xw(w) + m.userData.x, .8); p.setXYZ(i * 2, q.x, q.y - .022, q.z); p.setXYZ(i * 2 + 1, q.x, q.y + .022, q.z); } p.needsUpdate = true; });
     halos.forEach(h => h.material.opacity = (h.scale.x > 2 ? .3 : .5) + Math.max(0, brake) * .5);
     gates.forEach(g => g.m.color.setScalar(T.MathUtils.lerp(.42, 1.12, T.MathUtils.smoothstep(u, g.u - .06, g.u - .025))));
     spots.forEach(a => a.classList.toggle('foi', mod(u) >= +a.dataset.v - .035)); bar.style.transform = `scaleX(${Math.min(1, mod(u) / FINISH)})`;
@@ -271,15 +324,16 @@ export function start() {
   }
   // acelerar: um clique e o carro dirige até a próxima parada; o conteúdo some durante o trajeto
   for (const b of document.querySelectorAll('.vai')) b.addEventListener('click', () => go(1));
-  const gas = document.getElementById('gas'), gasA = gas.querySelector('b'), gasB = gas.querySelector('span'), STOPS = [['s0', 0], ...SECTORS.map(([, n, , w]) => [n, w - .021]), ['s4', FINISH - .02]];
+  const gas = document.getElementById('gas'), gasA = gas.querySelector('b'), gasB = gas.querySelector('span'), STOPS = [['s0', 0], ...SECTORS.map(([, n, , w]) => [n, w - .021]), ['s4', PARK]];
   let slow = 0, seen = 0, drive = null, here = -1;
   const label = () => { const y = scrollY + H * .5; let i = 0; secs.forEach((e, k) => { if (e.offsetTop <= y) i = k; }); if (i === here || drive) return; here = i; const n = (i + 1) % STOPS.length; gasA.textContent = txt(n ? 'go' : 'again'); gasB.textContent = n ? `${txt('until')} ${txt(STOPS[n][0])}` : txt('back'); };
   function go(i, direct) {                                             // direct: menu, atalhos e mapa; vai logo para perto do setor e só faz a chegada
+    if (i === 0 && !still.matches && !blend) gone = true;
     if (drive) { drive = null; show(-1); document.body.classList.remove('corte'); }
     const y = i ? secs[i].offsetTop : 0; if (still.matches) { scrollTo({ top: y, behavior: 'instant' }); return; }
     let to = STOPS[i][1]; if (to <= u + .004) to += 1;
-    const tour = i === 1 && u < STOPS[1][1] - .012 && !direct, dist = Math.min(to - u, direct ? .036 : tour ? 1 : .18), cut = to - u - dist > .002;
-    drive = { from: to - dist, to, t: 0, wait: cut ? .3 : 0, tour, direct, d: tour ? Math.max(2.4, 15 * (to - u) / STOPS[1][1]) : direct ? 2.6 : T.MathUtils.clamp(dist * LEN / 30, 2.8, 7), y, moved: false };
+    const tour = i === 1 && u < STOPS[1][1] - .012 && !direct, dist = Math.min(to - u, direct ? .036 : tour ? 1 : .18), cut = to - u - dist > .002 || blend > 0;
+    drive = { from: to - dist, to, t: 0, wait: cut ? .3 : 0, tour, direct, home: i === 0, d: tour ? Math.max(2.4, 15 * (to - u) / STOPS[1][1]) : direct ? 2.6 : T.MathUtils.clamp(dist * LEN / 30, 2.8, 7), y, moved: false };
     intro = 0; document.body.classList.add('dirigindo'); document.body.classList.toggle('corte', cut); gas.classList.add('on'); gasA.textContent = '0 km/h'; gasB.textContent = txt('skip');
   }
   // no trecho da largada até a Carreira, a legenda acompanha a placa que vem à frente
@@ -350,7 +404,7 @@ export function start() {
     if (drive) {
       drive.t += dt; if (!drive.moved && drive.t > .3) { drive.moved = true; scrollTo({ top: drive.y, behavior: 'instant' }); }
       if (drive.t < drive.wait) return;
-      if (drive.wait && !drive.cut) { drive.cut = true; u = drive.from; v = drive.direct ? 32 : 0; document.body.classList.remove('corte'); }
+      if (drive.wait && !drive.cut) { drive.cut = true; u = drive.from; if (blend) { blend = ft = 0; if (drive.home) gone = true; } v = drive.direct ? 32 : 0; document.body.classList.remove('corte'); }
       const k = Math.min(1, (drive.t - drive.wait) / drive.d), was = v, from = u; u = drive.from + (drive.to - drive.from) * (drive.direct ? 1 - (1 - k) ** 2 : cruise(k, drive.tour ? .1 : .3));
       if (drive.tour && drive.t > .35) show(k > .985 ? -1 : boards.findIndex(b => b.u > u + .008)); pan += ((drive.tour && k < .9 ? 1 : 0) - pan) * go1(dt, 1.5);
       v += ((u - from) * LEN / dt - v) * go1(dt, 9); brake += (T.MathUtils.clamp((was - v) / dt / 60, -1, 1) - brake) * go1(dt, 8); gasA.textContent = Math.round(312 * (1 - Math.exp(-v / 45))) + ' km/h';
@@ -359,8 +413,13 @@ export function start() {
     if (covers.some(c => scrollY >= c[0] && scrollY <= c[1])) { u = target(); v = 0; return; }      // painel cobre a pista: nada a desenhar
     const g = target(), d = g - u, was = v, sway = Math.abs(px - mx) + Math.abs(py - my) > .004 && !still.matches;
     if (scrollY > 40) intro = Math.max(0, intro - dt * 3); else if (intro > 0) intro = Math.max(0, intro - dt / 3.2);
+    // na chegada, a comemoração começa sozinha e volta ao início se a pessoa sair dali
+    const end = g > PARK - .002, there = end && Math.abs(d) < .0015;
+    if (there || (end && ft > 0)) { if (still.matches) { blend = 1; if (ft !== SCENE + .4) { ft = SCENE + .4; dirty = true; } } else { blend = Math.min(1, blend + dt * 3); if (ft < PARTY) { ft += dt; dirty = true; } } }
+    else if (blend > 0) { blend = still.matches ? 0 : Math.max(0, blend - dt * 1.6); if (!blend) ft = 0; dirty = true; }
     if (Math.abs(d) < 1e-5 && Math.abs(v) < .2 && !dirty && !sway && !(intro > 0) && brake < .02) { slow = seen = 0; return; }
-    const from = u; u = still.matches || Math.abs(d) < 1e-6 ? g : u + T.MathUtils.clamp(d * (1 - Math.exp(-dt * 5)), -80 * dt / LEN, 80 * dt / LEN);   // rolagem brusca não vira disparada
+    if (Math.abs(d) > .12 && !still.matches) { u = g - Math.sign(d) * .04; v = 0; }      // salto longo (tecla End, barra de rolagem): corta o caminho
+    const from = u; u = still.matches || Math.abs(d) < 1e-6 ? g : u + T.MathUtils.clamp((g - u) * (1 - Math.exp(-dt * 5)), -80 * dt / LEN, 80 * dt / LEN);   // rolagem brusca não vira disparada
     v += ((u - from) * LEN / dt - v) * (1 - Math.exp(-dt * 9)); if (still.matches) v = 0;
     brake += (T.MathUtils.clamp((Math.abs(was) - Math.abs(v)) / dt / 60, -1, 1) - brake) * (1 - Math.exp(-dt * 8));
     mx += (px - mx) * (1 - Math.exp(-dt * 4)); my += (py - my) * (1 - Math.exp(-dt * 4));
