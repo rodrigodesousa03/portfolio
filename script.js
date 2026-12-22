@@ -47,7 +47,7 @@ const i18nData = {
       gripDesc: "Site oficial da equipe de automobilismo virtual pela qual corro, com a história dela desde 2008.",
       grip1: "pilotos", grip2: "títulos", grip3: "anos de história",
       visitSite: "Visitar site", viewGithub: "Ver código no GitHub",
-      hubBtn: "Ver o Race Hub da F1BC",
+      hubBtn: "Ver o Race Hub no Wiselaps",
       hubOut: "Classificação do campeonato",
       points: "pontos",
       releases: "Ver versões publicadas"
@@ -136,7 +136,7 @@ const i18nData = {
       gripDesc: "Official website of the virtual racing team I drive for, with its history since 2008.",
       grip1: "drivers", grip2: "titles", grip3: "years of history",
       visitSite: "Visit site", viewGithub: "View code on GitHub",
-      hubBtn: "See F1BC's Race Hub",
+      hubBtn: "See Race Hub on Wiselaps",
       hubOut: "Championship standings",
       points: "points",
       releases: "See releases"
