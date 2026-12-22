@@ -57,7 +57,9 @@ function body(x, y, z) {
   if (y < .3) { let b = cone(x, y, z, [.108, .24, -.014], [.108, .1, -.012], .054, .048); b = smin(b, ell(x, y, z, [.11, .052, -.03], [.043, .055, .052]), .03); b = smin(b, ell(x, y, z, [.116, .046, .075], [.05, .046, .115]), .04); d = smin(d, Math.max(b, .004 - y), .012); }
   return d;
 }
-const OUT = 'vec3(.011,.012,.016)', WH = 'vec3(.8,.78,.73)', OR = 'vec3(1.,.13,.012)';
+// cores: base, filetes, destaque, viseira
+const MINE = { id: 'dono', suit: 0x15161b, cap: 0x0d0e12, base: 'vec3(.011,.012,.016)', line: 'vec3(.5,.51,.53)', main: 'vec3(1.,.13,.012)', visor: 'vec3(.75,.16,.02)', boot: 'K' };
+export const GUEST = { id: 'visita', suit: 0xc9c6bf, cap: 0xd4d1ca, base: 'vec3(.56,.55,.52)', line: 'vec3(.02,.025,.035)', main: 'vec3(.012,.13,.5)', visor: 'vec3(.05,.3,.75)', boot: 'vec3(.02,.022,.03)' };
 // marca da equipe Grip Racing, como no macacão de verdade: x, y de 0 a 1 em uma faixa 3 por 1
 function brand() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 384; const x = c.getContext('2d'); x.lineJoin = 'round'; x.lineWidth = 48; x.strokeStyle = x.fillStyle = '#f00';
@@ -69,10 +71,10 @@ function brand() {
   x.fillStyle = '#0f0'; x.fillRect(60, 296, 360, 12); x.save(); x.transform(1, 0, -.2, 1, 510, 344); x.font = '700 100px Saira, "Segoe UI", sans-serif'; x.fillText('RACING', 0, 0, 420); x.restore();
   const t = new T.CanvasTexture(c); t.anisotropy = 8; return t;
 }
-function fabric() {
-  const m = painted({ color: 0x15161b, roughness: .5, metalness: 0, clearcoat: .3, clearcoatRoughness: .45 }, `uniform sampler2D mk;
-      void mark(inout vec3 c,vec2 p,float w,float on){vec2 u=p/vec2(w,w*.375)+.5;vec4 t=texture2D(mk,u);float k=on*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5);c=mix(c,${OR},t.r*k);c=mix(c,vec3(.5,.51,.53),t.g*k);}`, `
-    vec3 K=${OUT},W=vec3(.5,.51,.53),O=${OR};float y=vO.y;vec2 q=vec2(ax,y)-vec2(${SH[0]},${SH[1]});float al=q.x*${DX}+q.y*${DY},ac=q.x*${-DY}+q.y*${DX};
+function fabric(L, text) {
+  const m = painted({ color: L.suit, roughness: .5, metalness: 0, clearcoat: .3, clearcoatRoughness: .45 }, `uniform sampler2D mk;
+      void mark(inout vec3 c,vec2 p,float w,float on){vec2 u=p/vec2(w,w*.375)+.5;vec4 t=texture2D(mk,u);float k=on*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5);c=mix(c,${L.main},t.r*k);c=mix(c,${L.line},t.g*k);}`, `
+    vec3 K=${L.base},W=${L.line},O=${L.main};float y=vO.y;vec2 q=vec2(ax,y)-vec2(${SH[0]},${SH[1]});float al=q.x*${DX}+q.y*${DY},ac=q.x*${-DY}+q.y*${DX};
     float arm=st(.07,al)*st(.13,ax)*st(1.0,y),leg=1.-st(.93,y);
     float lt=.112+.03*smoothstep(1.15,1.32,y)-.012*smoothstep(1.05,.98,y),ls=.142-.016*smoothstep(.9,.3,y)-.042*smoothstep(.8,.96,y);
     float flank=st(lt,ax)*(1.-arm)*(1.-leg)*(1.-st(1.375,y)),und=(1.-st(-.03+.02*smoothstep(.16,.09,al),ac))*st(.09,al)*arm*(1.-st(.45,al)),side=st(ls,ax)*leg*st(.2,y);
@@ -82,25 +84,25 @@ function fabric() {
     C=mix(C,K*.6,ln(ax,.0025)*st(1.03,y)*(1.-st(1.47,y))*st(0.,vO.z));C=mix(C,vec3(.03,.031,.036),ln(y-1.008,.02));C=mix(C,K*.4,ln(y-1.03,.002)+ln(y-.986,.002));C=mix(C,W,bx(vec2(ax,y),vec2(0.,1.008),vec2(.024,.011),.004)*st(0.,vO.z));
     float fr=st(0.,vO.z);mark(C,vec2(vO.x,y-1.303),.262,fr*(1.-arm));mark(C,vec2(vO.x,y-1.512),.088,fr);
     mark(C,vec2(-vO.z*sign(vO.x),.122-al),.092,arm*st(.0,ac));
-    float boot=1.-st(.215,y);C=mix(C,K,boot);C=mix(C,O,ln(y-.2,.006));C=mix(C,W,(1.-st(.018,y)));rgh=mix(rgh,.36,boot);`);
-  const mk = brand(), base = m.onBeforeCompile;
+    float boot=1.-st(.215,y);C=mix(C,${L.boot},boot);C=mix(C,O,ln(y-.2,.006));C=mix(C,W,(1.-st(.018,y)));rgh=mix(rgh,.36,boot);`);
+  const mk = { value: text || brand() }, base = m.onBeforeCompile;
   m.onBeforeCompile = s => {                       // dobras do tecido nas articulações
-    base(s); s.uniforms.mk = { value: mk }; s.fragmentShader = s.fragmentShader.replace('void main() {', `float gs(float v,float c,float w){v=(v-c)/w;return exp(-v*v);}
+    base(s); s.uniforms.mk = mk; s.fragmentShader = s.fragmentShader.replace('void main() {', `float gs(float v,float c,float w){v=(v-c)/w;return exp(-v*v);}
       float fold(vec3 p){float x=abs(p.x),t=atan(p.x-sign(p.x)*.1,p.z),al=(x-${SH[0]})*${DX}+(p.y-${SH[1]})*${DY},arm=smoothstep(.02,.08,al)*smoothstep(.15,.2,x),w=sin(p.x*31.+p.y*17.)*.9+sin(p.z*43.+p.y*9.)*.8;
         float h=gs(al,.285,.075)*sin(al*150.+w*1.5+p.z*26.)*arm+gs(al,.48,.05)*sin(al*210.+w)*.6*arm;
         h+=(gs(p.y,.5,.085)*sin(p.y*125.+w*1.6+t)+gs(p.y,.25,.06)*sin(p.y*170.+w*1.3)*1.1+gs(p.y,.86,.06)*sin(p.y*95.+x*70.+w))*(1.-smoothstep(.93,.98,p.y));
         h+=gs(p.y,1.09,.07)*sin(p.y*120.+w*1.5+x*22.)*.8*(1.-arm);return h*.0022+sin(p.x*23.+p.y*31.)*sin(p.z*37.-p.y*13.)*.0011;}
       void main() {`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {float h0=fold(vO);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec2 dh=vec2(dFdx(h0),dFdy(h0));vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2);normal=normalize(abs(dt)*normal-gr);}`);
-  }; m.customProgramCacheKey = () => 'macacao'; return m;
+  }; m.customProgramCacheKey = () => 'macacao' + L.id; m.userData.mk = mk; return m;
 }
 // capacete fechado; origem no centro da cabeça
 const helmet = (x, y, z) => { x = Math.abs(x); let d = ell(x, y, z, [0, .022, -.012], [.122, .132, .15]); d = smin(d, ell(x, y, z, [0, -.052, .052], [.094, .073, .098]), .06); d = smin(d, ell(x, y, z, [.05, -.05, -.05], [.066, .075, .08]), .05); d = smin(d, ell(x, y, z, [0, .085, -.135], [.055, .022, .05]), .03); return Math.max(d, -.104 - y); };
-const shell = () => painted({ color: 0x0d0e12, roughness: .2 }, '', `vec3 K=${OUT},W=vec3(.5,.51,.53),O=${OR};float a=abs(atan(vO.x,vO.z));
+const shell = L => painted({ color: L.cap, roughness: .2 }, '', `vec3 K=${L.base},W=${L.line},O=${L.main};float a=abs(atan(vO.x,vO.z));
   float top=st(.05,vO.y);C=mix(C,O,st(.02,ax)*(1.-st(.05,ax))*top);C=mix(C,W,ln(ax-.0575,.0035)*top);
   float sw=vO.y+.05+.062*smoothstep(.5,2.6,a);C=mix(C,O,ln(sw,.013)*st(.62,a));C=mix(C,W,ln(sw+.021,.0035)*st(.62,a));C=mix(C,O,ln(vO.y+.09,.004));
   vec2 v=vec2(a,vO.y-.012+.012*a);float fr=bx(v,vec2(0.,0.),vec2(1.42,.05),.034),vi=bx(v,vec2(0.,0.),vec2(1.37,.044),.03);C=mix(C,vec3(.2,.205,.22),fr);
-  C=mix(C,mix(vec3(.02,.012,.012),vec3(.75,.16,.02),smoothstep(-.035,.05,vO.y)*.6),vi);rgh=mix(rgh,.05,vi);mtl=mix(mtl,.6,vi);
+  C=mix(C,mix(vec3(.02,.012,.012),${L.visor},smoothstep(-.035,.05,vO.y)*.6),vi);rgh=mix(rgh,.05,vi);mtl=mix(mtl,.6,vi);
   C=mix(C,W*.35,bx(vec2(ax,vO.y),vec2(.036,-.066),vec2(.02,.006),.004)*st(.05,vO.z));C=mix(C,O,bx(v,vec2(1.36,0.),vec2(.07,.012),.01));`);
 // luva: palma para -x, dedos para -y; curl fecha a mão
 const glove = curl => (x, y, z) => {
@@ -112,24 +114,25 @@ const glove = curl => (x, y, z) => {
 const keys = a => p => { p = p - Math.floor(p); let i = 0; while (p > a[i + 1][0]) i++; const k = (p - a[i][0]) / (a[i + 1][0] - a[i][0]); return lerp(a[i][1], a[i + 1][1], k * k * (3 - 2 * k)) * Math.PI / 180; };
 const HIP = keys([[0, 27], [.12, 24], [.32, 4], [.52, -13], [.62, -6], [.78, 24], [.9, 30], [1, 27]]), KNEE = keys([[0, 4], [.13, 17], [.38, 5], [.5, 12], [.62, 42], [.73, 62], [.87, 26], [.97, 4], [1, 4]]), FOOT = keys([[0, 2], [.09, -7], [.42, 11], [.61, -17], [.76, 2], [1, 2]]);
 
-export function* makeDriver() {
+let parts;                                           // as formas são as mesmas para todo mundo: só o esqueleto e as cores mudam
+export function* makeDriver(L = MINE, text) {
   const g = new T.Group(), bones = [], seg = [], S2 = [1, -1];
   const bone = (p, to, end, r, side = 0) => { const b = new T.Bone(); b.userData.p = p; b.position.set(...p); if (to) { const q = to.userData.p; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); to.add(b); } bones.push(b); seg.push([p, end, r, side]); return b; };
   const m = (p, s) => [p[0] * s, p[1], p[2]];
   const hips = bone([0, .96, 0], null, [0, 1.0, 0], .14), spine = bone([0, 1.06, 0], hips, [0, 1.17, 0], .12), chest = bone([0, 1.22, 0], spine, [0, 1.42, 0], .13), neck = bone([0, 1.5, -.005], chest, [0, 1.56, 0], .062), head = bone([0, 1.585, .01], neck, [0, 1.75, 0], .1);
   const arms = S2.map(s => { const c = bone(m([.05, 1.44, -.01], s), chest, m([.14, 1.43, -.01], s), .062, s), up = bone(m(SH, s), c, m(EL, s), .058, s), low = bone(m(EL, s), up, m(WR, s), .045, s), hand = bone(m(WR, s), low, m([WR[0] + .05, WR[1] - .06, WR[2]], s), .036, s); return { s, c, up, low, hand }; });
   const legs = S2.map(s => { const up = bone(m(HP, s), hips, m(KN, s), .082, s), low = bone(m(KN, s), up, m(AN, s), .055, s), foot = bone(m(AN, s), low, m([.115, .045, .13], s), .046, s); return { s, up, low, foot }; });
-  const G = yield* skin(body, [-.6525, -.012, -.17], [.6525, 1.6, .215], .0145, true), pos = G.attributes.position, si = [], sw = [];
-  for (let i = 0; i < pos.count; i++) {
+  const G = parts?.G || (yield* skin(body, [-.6525, -.012, -.17], [.6525, 1.6, .215], .0145, true)), pos = G.attributes.position, si = [], sw = [];
+  if (!parts) for (let i = 0; i < pos.count; i++) {
     if (i % 250 === 0) yield;
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), w = seg.map(([a, b, r, s], j) => s && x * s < -.004 ? [j, 0] : [j, Math.exp(-Math.max(0, cone(x, y, z, a, b, r, r) + .004) / .017)]).sort((a, b) => b[1] - a[1]).slice(0, 4), t = w.reduce((a, b) => a + b[1], 0) || 1;
     w.forEach(q => { si.push(q[0]); sw.push(q[1] / t); });
   }
-  G.setAttribute('skinIndex', new T.Uint16BufferAttribute(si, 4)); G.setAttribute('skinWeight', new T.Float32BufferAttribute(sw, 4));
-  const mesh = new T.SkinnedMesh(G, fabric()); mesh.add(hips); mesh.frustumCulled = false; g.add(mesh); g.updateMatrixWorld(true); mesh.bind(new T.Skeleton(bones));
-  const cap = new T.Mesh(yield* skin(helmet, [-.144, -.12, -.2], [.144, .17, .165], .008, true), shell()); cap.position.set(0, .068, .012); cap.scale.setScalar(1.07); head.add(cap);
+  if (!parts) G.setAttribute('skinIndex', new T.Uint16BufferAttribute(si, 4)); if (!parts) G.setAttribute('skinWeight', new T.Float32BufferAttribute(sw, 4));
+  const mesh = new T.SkinnedMesh(G, fabric(L, text)); mesh.add(hips); mesh.frustumCulled = false; g.add(mesh); g.updateMatrixWorld(true); mesh.bind(new T.Skeleton(bones));
+  const capG = parts?.capG || (yield* skin(helmet, [-.144, -.12, -.2], [.144, .17, .165], .008, true)), cap = new T.Mesh(capG, shell(L)); cap.position.set(0, .068, .012); cap.scale.setScalar(1.07); head.add(cap);
   const black = new T.MeshPhysicalMaterial({ color: 0x15171c, roughness: .55, clearcoat: .2 }), hand = c => skin(glove(c), [-.1, -.19, -.06], [.05, .06, .085], .006);
-  const open = yield* hand(.12), shut = yield* hand(.82), soft = yield* hand(.38);
+  const open = parts?.open || (yield* hand(.12)), shut = parts?.shut || (yield* hand(.82)), soft = parts?.soft || (yield* hand(.38)); parts ||= { G, capG, open, shut, soft };
   arms.forEach(a => { a.grip = new T.Group(); a.grip.rotation.z = a.s * REST; a.hand.add(a.grip); a.twist = new T.Group(); a.twist.scale.x = a.s; a.grip.add(a.twist); a.glove = new T.Mesh(soft, black); a.twist.add(a.glove); a.fore = V(-DY, a.s * DX, 0).normalize(); a.hold = new T.Object3D(); a.hold.position.set(-.03, -.09, 0); a.twist.add(a.hold); });
   black.side = T.DoubleSide;
   const q = new T.Quaternion(), Zx = V(0, 0, 1), y0 = hips.position.y;
@@ -142,7 +145,7 @@ export function* makeDriver() {
       l.up.rotation.set(-h, 0, (1 - go) * l.s * .075); l.low.rotation.x = k; l.foot.rotation.set(-f, (1 - go) * l.s * .22, 0);
       const a = h - k + f, y = -L1 * Math.cos(h) - L2 * Math.cos(h - k); return Math.min(y - .09 * Math.cos(a) - .055 * Math.sin(a), y - .09 * Math.cos(a) + .155 * Math.sin(a));
     });
-    const sway = Math.sin(c * 2 * Math.PI), breath = Math.sin(t * 1.7) * (1 - go), cheer = up * Math.sin(t * 4.6) * clamp((17.2 - t) / 3, 0, 1);
+    const sway = Math.sin(c * 2 * Math.PI), breath = Math.sin(t * 1.7) * (1 - go), cheer = up * Math.sin(t * 4.6) * clamp((20.2 - t) / 3, 0, 1);
     hips.position.y = y0 - .935 - Math.min(...low) + .002; hips.position.x = -.014 * sway * go + .018 * (1 - go); hips.rotation.set(.03 * go, .1 * Math.cos(c * 2 * Math.PI) * go, .03 * sway * go - .03 * (1 - go));
     spine.rotation.set(duck * .55 + .045 * go - .03 * up, -.08 * Math.cos(c * 2 * Math.PI) * go, .03 * (1 - go) - .02 * sway * go); chest.rotation.set(breath * .012 - .05 * up, -.12 * Math.cos(c * 2 * Math.PI) * go, up * .05);
     neck.rotation.set(-duck * .3, .06 * Math.cos(c * 2 * Math.PI) * go, 0); head.rotation.set(-.05 * go - .04 * up, -up * .32, up * .03);
@@ -183,5 +186,18 @@ export function* makeDriver() {
   }
   // empurra a porta com a mão direita
   function push(w) { if (w <= 0) return; const m = arms[1]; set(m.up, w, -1.15, 0, m.s * (.32 - REST)); m.low.quaternion.slerp(q.setFromAxisAngle(m.fore, -.3), w); if (w > .4) m.glove.geometry = open; set(chest, w * .8, .08, .18, 0); }
-  return { g, pose, exit, push, hold: arms[0].hold };
+  // leva a mão i até um ponto do mundo (cotovelo resolvido por cinemática inversa), com a palma virada para n
+  const A = V(), B = V(), D = V(), N = V(), Q2 = new T.Quaternion(), LU = .285, LF = .255;
+  function reach(i, target, n, w, back = .25, down = 1) {
+    if (w <= 0) return; const m = arms[i], dir = V(m.s * DX, DY, 0).normalize(), was = [m.up.quaternion.clone(), m.low.quaternion.clone()];
+    g.updateMatrixWorld(true); A.copy(target); m.c.worldToLocal(A).sub(m.up.position); const d = clamp(A.length(), .12, LU + LF - .006); A.normalize();
+    const a = (LU * LU - LF * LF + d * d) / (2 * d), h = Math.sqrt(LU * LU - a * a); B.set(m.s * .35, -down, -back); B.addScaledVector(A, -B.dot(A)).normalize();
+    D.copy(A).multiplyScalar(a).addScaledVector(B, h); N.copy(A).multiplyScalar(d).sub(D).normalize(); D.normalize();
+    m.up.quaternion.setFromUnitVectors(dir, D); Q2.copy(m.up.quaternion).invert(); m.low.quaternion.setFromUnitVectors(dir, N.applyQuaternion(Q2));
+    m.up.quaternion.slerpQuaternions(was[0], m.up.quaternion.clone(), w); m.low.quaternion.slerpQuaternions(was[1], m.low.quaternion.clone(), w); m.grip.updateWorldMatrix(true, false);
+    N.copy(n).transformDirection(m.grip.matrixWorld.clone().invert()); let th = Math.atan2(N.z * m.s, -N.x * m.s) - m.twist.rotation.y; th = Math.atan2(Math.sin(th), Math.cos(th)); m.twist.rotation.y += th * w;
+  }
+  // olhar para o lado (y) e acenar com a cabeça (x)
+  const nod = (x, y) => { head.rotation.x += x; head.rotation.y += y * .65; neck.rotation.y += y * .35; };
+  return { g, pose, exit, push, reach, nod, fabric: mesh.material, hold: arms[0].hold };
 }
