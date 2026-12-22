@@ -14,7 +14,7 @@ const driverI18n = {
       projects: 'Projetos Pessoais', education: 'Formação', contact: 'Contato', driver: 'Piloto'
     },
     hero: {
-      tag: 'PERFIL DO PILOTO',
+      tag: 'Perfil do piloto',
       since: 'Desde',
       titlesLabel: 'Títulos de Piloto',
       constructorsLabel: 'Títulos de Construtores'
@@ -24,12 +24,10 @@ const driverI18n = {
       fastlaps: 'Fast Laps', hattricks: 'Hat-tricks', chelems: 'Chelems', titles: 'Títulos'
     },
     chart: {
-      tag: '// 01',
       title: 'Performance por Ano',
       dsRaces: 'Corridas', dsPodiums: 'Pódios', dsWins: 'Vitórias', dsPoles: 'Poles'
     },
     tabs: {
-      tag: '// 02',
       sectionTitle: 'Histórico Completo',
       years: 'Histórico por Ano',
       leagues: 'Campeonatos por Liga',
@@ -75,7 +73,6 @@ const driverI18n = {
       clear: '✕ Limpar filtros'
     },
     timeline: {
-      tag: '// 02',
       title: 'Linha do Tempo'
     },
     milestones: {
@@ -107,7 +104,7 @@ const driverI18n = {
       projects: 'Personal Projects', education: 'Education', contact: 'Contact', driver: 'Driver'
     },
     hero: {
-      tag: 'DRIVER PROFILE',
+      tag: 'Driver profile',
       since: 'Since',
       titlesLabel: 'Driver Titles',
       constructorsLabel: 'Constructors Titles'
@@ -117,12 +114,10 @@ const driverI18n = {
       fastlaps: 'Fast Laps', hattricks: 'Hat-tricks', chelems: 'Grand Chelems', titles: 'Titles'
     },
     chart: {
-      tag: '// 01',
       title: 'Performance by Year',
       dsRaces: 'Races', dsPodiums: 'Podiums', dsWins: 'Wins', dsPoles: 'Poles'
     },
     tabs: {
-      tag: '// 02',
       sectionTitle: 'Complete History',
       years: 'History by Year',
       leagues: 'Championships by League',
@@ -168,7 +163,6 @@ const driverI18n = {
       clear: '✕ Clear filters'
     },
     timeline: {
-      tag: '// 02',
       title: 'Timeline'
     },
     milestones: {
@@ -217,10 +211,50 @@ const MILESTONE_KEY_MAP = {
   'Primeiro Título (Construtores)': 'firstConstructorTitle'
 };
 
-const STAT_ICONS = {
-  races: '🏁', podiums: '🏅', wins: '🥇', poles: '🚩',
-  fastlaps: '⚡', hattricks: '🎩', chelems: '👑'
+// Ícones SVG (traço em currentColor). A camada de dados devolve emojis como
+// marcadores; withIcons() troca cada um pelo SVG correspondente na exibição.
+const ICON_PATHS = {
+  races: '<path d="M5 22V3h15v11H5M10 3v11M15 3v11M5 8.5h15"/>',
+  podiums: '<path d="M2 21v-6h6.5V8h7v4H22v9z"/>',
+  wins: '<circle cx="12" cy="15" r="6.5"/><path d="M8 9 5 2h14l-3 7M10.8 13.2l1.7-1V18"/>',
+  second: '<circle cx="12" cy="15" r="6.5"/><path d="M8 9 5 2h14l-3 7M10.3 13.2c.6-1.6 3.4-1.2 3.2.5-.2 1.4-3.3 2.4-3.3 4.1h3.6"/>',
+  third: '<circle cx="12" cy="15" r="6.5"/><path d="M8 9 5 2h14l-3 7M10.3 12.4h3.2L12 14.4c2.6 0 2.4 3.6 0 3.6-.9 0-1.5-.3-1.9-.9"/>',
+  poles: '<path d="M5 22V3l14 5.5L5 14"/>',
+  fastlaps: '<circle cx="12" cy="14" r="8"/><path d="M12 14V9M9 2h6M12 2v4M18.5 7.5 20 6"/>',
+  hattricks: '<path d="M2 19h20M6 19V4h12v15M6 14h12"/>',
+  chelems: '<path d="M3 19V6l5 5 4-7 4 7 5-5v13z"/>',
+  titles: '<path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 1.5 5.5 4.5 6M17 5h4c0 4-1.5 5.5-4.5 6M12 14v6M7 21h10"/>',
+  constructors: '<circle cx="8.5" cy="8" r="4"/><path d="M1.5 21c0-9 14-9 14 0M16 4.2a4 4 0 0 1 0 7.6M18.5 14.5c2.5 1 4 3.2 4 6.5"/>'
 };
+
+const EMOJI_ICONS = {
+  '🏁': 'races', '🏅': 'podiums', '🥇': 'wins', '🥈': 'second', '🥉': 'third',
+  '🚩': 'poles', '⚡': 'fastlaps', '⏱': 'fastlaps', '🎩': 'hattricks',
+  '👑': 'chelems', '🏆': 'titles', '👥': 'constructors'
+};
+
+// A camada de dados marca a pole com o emoji da volta rápida; aqui ela usa a bandeira
+// usada no resto da página.
+function milestoneIcon(m) {
+  return m.label === 'Primeira Pole' ? icon('poles') : withIcons(m.icon);
+}
+
+function iconLabel(name) {
+  if (name === 'second') return 'P2';
+  if (name === 'third') return 'P3';
+  if (name === 'constructors') return t.modal.badgeConstructor;
+  return t.statsBar[name] || '';
+}
+
+function icon(name) {
+  const label = esc(iconLabel(name));
+  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="${label}"><title>${label}</title>${ICON_PATHS[name]}</svg>`;
+}
+
+function withIcons(str) {
+  return String(str || '').replace(/\uFE0F/g, '')
+    .replace(/\p{Extended_Pictographic}/gu, ch => EMOJI_ICONS[ch] ? icon(EMOJI_ICONS[ch]) : ch);
+}
 
 // ---------------------------------------------
 // STATE
@@ -323,14 +357,6 @@ function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-function hexToRgba(hex, alpha) {
-  const h = hex.replace('#', '');
-  const r = parseInt(h.substring(0, 2), 16);
-  const g = parseInt(h.substring(2, 4), 16);
-  const b = parseInt(h.substring(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
 function toYouTubeEmbed(link) {
   const url = String(link || '').trim();
   if (!url || url.toUpperCase() === 'N/A' || url === '-') return null;
@@ -381,15 +407,15 @@ function renderHero() {
   const medalsEl = document.getElementById('driverMedals');
   if (!medalsEl) return;
   const medals = [];
-  if (statsBar.titulos > 0) medals.push(medalHtml('🏆', statsBar.titulos, t.hero.titlesLabel, 'titles-driver'));
-  if (statsBar.construtores > 0) medals.push(medalHtml('👥', statsBar.construtores, t.hero.constructorsLabel, 'titles-constructor'));
+  if (statsBar.titulos > 0) medals.push(medalHtml(icon('titles'), statsBar.titulos, t.hero.titlesLabel, 'titles-driver'));
+  if (statsBar.construtores > 0) medals.push(medalHtml(icon('constructors'), statsBar.construtores, t.hero.constructorsLabel, 'titles-constructor'));
   medalsEl.innerHTML = medals.join('');
 }
 
-function medalHtml(icon, count, label, statType) {
+function medalHtml(iconHtml, count, label, statType) {
   return `<div class="driver-medal" data-stat="${statType}" role="button" tabindex="0">
-    <span class="driver-medal-icon">${icon}</span>
-    <span class="driver-medal-count">×${count}</span>
+    ${iconHtml}
+    <span class="driver-medal-count">${count}</span>
     <span class="driver-medal-label">${esc(label)}</span>
   </div>`;
 }
@@ -585,34 +611,32 @@ function renderChart() {
   if (yearlyChartInstance) { yearlyChartInstance.destroy(); yearlyChartInstance = null; }
 
   const labels = byAno.map(a => a.ano);
-  const cyan = cssVar('--cyan') || '#00f5ff';
-  const purple = cssVar('--purple') || '#9b30ff';
-  const pink = cssVar('--pink') || '#ff00cc';
-  const blue = cssVar('--blue') || '#0066ff';
-  const textColor = cssVar('--text-dim') || '#7f849c';
-  const gridColor = 'rgba(255, 255, 255, 0.06)';
+  const ink = cssVar('--ink');
+  const textColor = cssVar('--text-dim');
+  const lineColor = cssVar('--line');
+  const font = { family: "'Archivo', sans-serif", size: 14 };
 
   yearlyChartInstance = new Chart(canvas.getContext('2d'), {
     type: 'bar',
     data: {
       labels,
       datasets: [
-        { label: t.chart.dsRaces, data: byAno.map(a => a.stats.corridas), backgroundColor: hexToRgba(blue, 0.3), borderColor: blue, borderWidth: 2, order: 4 },
-        { label: t.chart.dsPodiums, data: byAno.map(a => a.stats.podios), backgroundColor: hexToRgba(cyan, 0.45), borderColor: cyan, borderWidth: 2, order: 3 },
-        { label: t.chart.dsWins, data: byAno.map(a => a.stats.vitorias), backgroundColor: hexToRgba(purple, 0.6), borderColor: purple, borderWidth: 2, order: 2 },
-        { label: t.chart.dsPoles, data: byAno.map(a => a.stats.poles), backgroundColor: hexToRgba(pink, 0.6), borderColor: pink, borderWidth: 2, order: 1 }
+        { label: t.chart.dsRaces, data: byAno.map(a => a.stats.corridas), backgroundColor: '#c9c9c9' },
+        { label: t.chart.dsPodiums, data: byAno.map(a => a.stats.podios), backgroundColor: '#808080' },
+        { label: t.chart.dsWins, data: byAno.map(a => a.stats.vitorias), backgroundColor: cssVar('--orange') },
+        { label: t.chart.dsPoles, data: byAno.map(a => a.stats.poles), backgroundColor: ink }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'top', labels: { color: textColor, padding: 14, font: { family: "'Rajdhani', sans-serif", size: 12, weight: 600 } } },
-        tooltip: { backgroundColor: 'rgba(5, 5, 16, 0.95)', titleColor: '#fff', bodyColor: '#fff', borderColor: cyan, borderWidth: 1 }
+        legend: { position: 'top', align: 'start', labels: { color: ink, boxWidth: 14, boxHeight: 14, padding: 18, font } },
+        tooltip: { backgroundColor: ink, cornerRadius: 0, padding: 12, titleFont: font, bodyFont: font }
       },
       scales: {
-        y: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } },
-        x: { ticks: { color: textColor }, grid: { color: gridColor } }
+        y: { beginAtZero: true, border: { display: false }, ticks: { color: textColor, precision: 0, font }, grid: { color: lineColor } },
+        x: { border: { color: ink }, ticks: { color: ink, font }, grid: { display: false } }
       }
     }
   });
@@ -629,28 +653,20 @@ function renderTimeline() {
     return;
   }
 
-  const times = milestones
-    .map(m => DriverData.parseDatePtBR(m.race['Data']))
-    .filter(Boolean)
-    .map(d => d.getTime());
-  const minTime = Math.min(...times);
-  const maxTime = Math.max(...times);
-  const span = maxTime - minTime || 1;
+  const time = m => (DriverData.parseDatePtBR(m.race['Data']) || new Date(0)).getTime();
+  const ordered = [...milestones].sort((a, b) => time(a) - time(b));
 
-  const markersHtml = milestones.map((m, i) => {
+  const markersHtml = ordered.map(m => {
     const idx = etapas.indexOf(m.race);
-    const date = DriverData.parseDatePtBR(m.race['Data']);
-    const pct = date ? ((date.getTime() - minTime) / span) * 100 : 0;
-    const side = i % 2 === 0 ? 'above' : 'below';
     const key = MILESTONE_KEY_MAP[m.label];
     const label = key ? t.milestones[key] : m.label;
     return `
-      <div class="driver-timeline-marker ${side}" style="left:${pct.toFixed(2)}%" data-row-idx="${idx}" tabindex="0">
-        <span class="driver-timeline-dot">${m.icon}</span>
-        <div class="driver-timeline-card">
+      <div class="driver-timeline-marker" data-row-idx="${idx}" tabindex="0">
+        <span class="driver-timeline-dot">${milestoneIcon(m)}</span>
+        <div>
+          <div class="driver-timeline-date">${esc(m.race['Data'])}</div>
           <div class="driver-timeline-label">${esc(label)}</div>
           <div class="driver-timeline-track-name">${esc(m.race['Pista'])}</div>
-          <div class="driver-timeline-date">${esc(m.race['Data'])}</div>
         </div>
       </div>`;
   }).join('');
@@ -663,15 +679,15 @@ function renderTimeline() {
 // ---------------------------------------------
 function miniStatsHtml(s) {
   const parts = [];
-  if (s.vitorias) parts.push(`<span>🥇 ${s.vitorias}</span>`);
-  if (s.podios) parts.push(`<span>🏅 ${s.podios}</span>`);
-  if (s.poles) parts.push(`<span>🚩 ${s.poles}</span>`);
-  if (s.fastLaps) parts.push(`<span>⚡ ${s.fastLaps}</span>`);
+  if (s.vitorias) parts.push(`<span>${icon('wins')} ${s.vitorias}</span>`);
+  if (s.podios) parts.push(`<span>${icon('podiums')} ${s.podios}</span>`);
+  if (s.poles) parts.push(`<span>${icon('poles')} ${s.poles}</span>`);
+  if (s.fastLaps) parts.push(`<span>${icon('fastlaps')} ${s.fastLaps}</span>`);
   return parts.join('');
 }
 
 function titleBadgesFor(s) {
-  return '🏆'.repeat(s.titulos || 0) + '👥'.repeat(s.construtores || 0);
+  return icon('titles').repeat(s.titulos || 0) + icon('constructors').repeat(s.construtores || 0);
 }
 
 function accItemHtml({ name, meta, miniStats, bodyHtml, nested }) {
@@ -683,7 +699,7 @@ function accItemHtml({ name, meta, miniStats, bodyHtml, nested }) {
           <span class="driver-acc-meta">${meta}</span>
         </div>
         <div class="driver-acc-mini-stats">${miniStats}</div>
-        <span class="driver-acc-toggle-icon">▼</span>
+        <span class="driver-acc-toggle-icon"></span>
       </div>
       <div class="driver-acc-body"><div class="driver-acc-body-inner">${bodyHtml}</div></div>
     </div>`;
@@ -693,7 +709,7 @@ function raceItemHtml(row) {
   const idx = etapas.indexOf(row);
   const pos = DriverData.formatPosition(row);
   const posClass = posClassFor(row);
-  const badges = DriverData.badgesForRace(row);
+  const badges = withIcons(DriverData.badgesForRace(row));
   const categoria = row['Categoria'] ? ` • ${esc(row['Categoria'])}` : '';
   return `
     <div class="driver-race-item" data-row-idx="${idx}">
@@ -778,12 +794,11 @@ function renderCircuitosTab() {
   if (!container) return;
   if (!byCircuito.length) { container.innerHTML = `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`; return; }
 
-  const medalIcon = (i) => ['🥇', '🥈', '🥉'][i] || '';
   const top3Html = (top3Circuitos || []).map(cat => `
     <div class="driver-top3-card">
       <div class="driver-top3-label">${esc(cat.label)}</div>
       <ul class="driver-top3-list">
-        ${cat.circuitos.map((c, i) => `<li>${medalIcon(i)} ${esc(c.pista)} <span class="driver-top3-value">${esc(String(c.valor))}</span></li>`).join('')}
+        ${cat.circuitos.map((c, i) => `<li><strong>${i + 1}</strong> ${esc(c.pista)} <span class="driver-top3-value">${esc(String(c.valor))}</span></li>`).join('')}
       </ul>
     </div>`).join('');
 
@@ -819,7 +834,7 @@ function renderMarcosTab() {
     const categoria = m.race['Categoria'] ? ` • ${esc(m.race['Categoria'])}` : '';
     return `
       <div class="driver-marco-item" data-row-idx="${idx}">
-        <span class="driver-marco-icon">${m.icon}</span>
+        <span class="driver-marco-icon">${milestoneIcon(m)}</span>
         <div>
           <div class="driver-marco-title">${esc(label)}</div>
           <div class="driver-marco-track">${esc(m.race['Pista'])} <span class="driver-marco-meta" style="display:inline;">${esc(pos)}</span></div>
@@ -837,7 +852,7 @@ function renderMarcosTab() {
 function statModalItemHtml(row, idx) {
   const pos = DriverData.formatPosition(row);
   const posClass = posClassFor(row);
-  const badges = DriverData.badgesForRace(row);
+  const badges = withIcons(DriverData.badgesForRace(row));
   const categoria = row['Categoria'] ? ` • ${esc(row['Categoria'])}` : '';
   return `
     <div class="driver-modal-list-item driver-race-item" data-modal-idx="${idx}">
@@ -865,7 +880,7 @@ function toggleStatSort() {
 }
 
 function renderStatModal() {
-  const icon = STAT_ICONS[currentStatType] || '';
+  const iconHtml = ICON_PATHS[currentStatType] ? icon(currentStatType) : '';
   const title = t.statsBar[currentStatType] || '';
   const sortLabel = statModalSortDesc ? t.modal.sortOldest : t.modal.sortNewest;
   const sortIcon = statModalSortDesc ? '↓' : '↑';
@@ -873,7 +888,7 @@ function renderStatModal() {
     <div class="driver-modal-overlay" id="statModalOverlay">
       <div class="driver-modal">
         <button class="driver-modal-close" type="button" aria-label="${esc(t.modal.close)}">✕</button>
-        <h2 class="driver-modal-title">${icon} ${esc(title)} (${currentModalRaces.length})</h2>
+        <h2 class="driver-modal-title">${iconHtml} ${esc(title)} (${currentModalRaces.length})</h2>
         <div class="driver-modal-sort-container">
           <button class="driver-modal-sort-btn" type="button" id="statModalSortBtn">
             <span>${sortIcon}</span><span>${esc(sortLabel)}</span>
@@ -891,8 +906,8 @@ function renderStatModal() {
 
 function titleGroupItemHtml(g) {
   const badges = [];
-  if (g.piloto) badges.push(`🏆 ${esc(t.modal.badgeDriver)}`);
-  if (g.construtores) badges.push(`👥 ${esc(t.modal.badgeConstructor)}`);
+  if (g.piloto) badges.push(`<span>${icon('titles')} ${esc(t.modal.badgeDriver)}</span>`);
+  if (g.construtores) badges.push(`<span>${icon('constructors')} ${esc(t.modal.badgeConstructor)}</span>`);
   const categoria = g.categoria ? esc(g.categoria) : '';
   return `
     <div class="driver-modal-list-item static driver-race-item">
@@ -900,27 +915,27 @@ function titleGroupItemHtml(g) {
         <div class="driver-race-track">${esc(g.liga)} • ${esc(g.temporada)}</div>
         <div class="driver-race-meta">${categoria}</div>
       </div>
-      <span class="driver-race-badges" style="font-size:.72rem;font-family:var(--font-mono);letter-spacing:0;">${badges.join(' • ')}</span>
+      <span class="driver-race-badges driver-title-badges">${badges.join('')}</span>
     </div>`;
 }
 
 function openTitlesModal(filterType) {
   let groups = computeTitleGroups(getFilteredEtapas());
-  let icon = '🏆';
+  let iconHtml = icon('titles');
   let title = t.modal.titlesModalTitle;
   if (filterType === 'titles-driver') {
     groups = groups.filter(g => g.piloto);
     title = t.hero.titlesLabel;
   } else if (filterType === 'titles-constructor') {
     groups = groups.filter(g => g.construtores);
-    icon = '👥';
+    iconHtml = icon('constructors');
     title = t.hero.constructorsLabel;
   }
   const html = `
     <div class="driver-modal-overlay" id="statModalOverlay">
       <div class="driver-modal">
         <button class="driver-modal-close" type="button" aria-label="${esc(t.modal.close)}">✕</button>
-        <h2 class="driver-modal-title">${icon} ${esc(title)} (${groups.length})</h2>
+        <h2 class="driver-modal-title">${iconHtml} ${esc(title)} (${groups.length})</h2>
         <div class="driver-modal-list">
           ${groups.length ? groups.map(titleGroupItemHtml).join('') : `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`}
         </div>
@@ -984,7 +999,6 @@ function buildVideoHtml(link) {
   const embed = toYouTubeEmbed(link);
   if (!embed) {
     return `<div class="driver-race-modal-no-video">
-      <div class="icon">📹</div>
       <div>${esc(t.modal.noVideo)}</div>
     </div>`;
   }
@@ -995,7 +1009,7 @@ function buildVideoHtml(link) {
 
 function openRaceModal(row) {
   if (!row) return;
-  const badges = DriverData.badgesForRace(row);
+  const badges = withIcons(DriverData.badgesForRace(row));
   const categoria = row['Categoria'] ? ` • ${esc(row['Categoria'])}` : '';
   const dataHora = [row['Data'], row['Hora']].filter(Boolean).map(esc).join(' às ');
 
@@ -1091,8 +1105,7 @@ function applyTranslations() {
     if (val !== null) el.textContent = val;
   });
   document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en';
-  const flagEl = document.getElementById('lang-flag');
-  if (flagEl) flagEl.innerHTML = currentLang === 'pt' ? '🇧🇷 <small>PT</small>' : '🇺🇸 <small>EN</small>';
+  document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
   if (dataLoaded) { renderFilterBar(); renderAll(); }
 }
 
@@ -1110,13 +1123,6 @@ applyTranslations();
 // ---------------------------------------------
 // NAVBAR / HAMBURGER / YEAR (script.js da home não é carregado aqui)
 // ---------------------------------------------
-const navbar = document.getElementById('navbar');
-if (navbar) {
-  window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 50);
-  });
-}
-
 const hamburger = document.getElementById('hamburger');
 const navLinksEl = document.querySelector('.nav-links');
 if (hamburger && navLinksEl) {
@@ -1134,23 +1140,6 @@ if (hamburger && navLinksEl) {
 
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-// ---------------------------------------------
-// REVEAL ON SCROLL
-// ---------------------------------------------
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.reveal').forEach((el, i) => {
-  el.style.transitionDelay = `${(i % 4) * 0.08}s`;
-  revealObserver.observe(el);
-});
 
 // ---------------------------------------------
 // TABS

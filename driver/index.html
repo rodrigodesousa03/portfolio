@@ -6,24 +6,19 @@
   <title>Piloto | Rodrigo de Sousa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
   <link rel="stylesheet" href="driver.css" />
   <link rel="icon" type="image/x-icon" href="../favicon.ico" />
 </head>
 <body>
-  <div class="scanlines"></div>
-  <div class="grid-bg"></div>
   <div id="header-placeholder"></div>
 
   <!-- HERO -->
   <section class="driver-hero" id="hero">
     <div class="driver-hero-layout">
       <div class="driver-hero-inner">
-        <div class="driver-hero-tag">
-          <span class="blink-dot"></span>
-          <span data-i18n="hero.tag">PERFIL DO PILOTO</span>
-        </div>
+        <p class="driver-hero-tag" data-i18n="hero.tag">Perfil do piloto</p>
         <h1 class="driver-hero-name">Rodrigo de Sousa</h1>
         <div class="driver-hero-period" id="driverPeriod">—</div>
         <div class="driver-hero-medals" id="driverMedals"></div>
@@ -35,107 +30,77 @@
   </section>
 
   <!-- FILTRO -->
-  <section class="driver-filter-bar reveal">
-    <div class="driver-filter-group">
-      <label for="filterAno" data-i18n="filter.year">Ano</label>
-      <select id="filterAno"></select>
-    </div>
-    <div class="driver-filter-group">
-      <label for="filterLiga" data-i18n="filter.league">Liga</label>
-      <select id="filterLiga"></select>
-    </div>
-    <div class="driver-filter-group">
-      <label for="filterSimulador" data-i18n="filter.simulator">Simulador</label>
-      <select id="filterSimulador"></select>
-    </div>
-    <button type="button" id="filterClearBtn" class="driver-filter-clear" data-i18n="filter.clear" hidden>✕ Limpar filtros</button>
-  </section>
+  <section class="section section-ink driver-numbers">
+    <div class="container">
+      <div class="driver-filter-bar">
+        <div class="driver-filter-group">
+          <label for="filterAno" data-i18n="filter.year">Ano</label>
+          <select id="filterAno"></select>
+        </div>
+        <div class="driver-filter-group">
+          <label for="filterLiga" data-i18n="filter.league">Liga</label>
+          <select id="filterLiga"></select>
+        </div>
+        <div class="driver-filter-group">
+          <label for="filterSimulador" data-i18n="filter.simulator">Simulador</label>
+          <select id="filterSimulador"></select>
+        </div>
+        <button type="button" id="filterClearBtn" class="driver-filter-clear" data-i18n="filter.clear" hidden>✕ Limpar filtros</button>
+      </div>
 
-  <!-- STATS BAR -->
-  <section class="driver-stats-section">
-    <div class="driver-stats-grid" id="driverStatsGrid">
-      <button type="button" class="driver-stat-card reveal" data-stat="races">
-        <span class="driver-stat-icon">🏁</span>
-        <div>
+      <!-- STATS BAR -->
+      <div class="driver-stats-grid" id="driverStatsGrid">
+        <button type="button" class="driver-stat-card" data-stat="races">
           <div class="driver-stat-value" id="statRaces">-</div>
-          <div class="driver-stat-label" data-i18n="statsBar.races">Corridas</div>
-        </div>
-      </button>
-      <button type="button" class="driver-stat-card reveal" data-stat="podiums">
-        <span class="driver-stat-icon">🏅</span>
-        <div>
+          <div class="driver-stat-label"><span data-icon="races"></span><span data-i18n="statsBar.races">Corridas</span></div>
+        </button>
+        <button type="button" class="driver-stat-card" data-stat="podiums">
           <div class="driver-stat-value" id="statPodiums">-</div>
-          <div class="driver-stat-label" data-i18n="statsBar.podiums">Pódios</div>
-        </div>
-      </button>
-      <button type="button" class="driver-stat-card reveal" data-stat="wins">
-        <span class="driver-stat-icon">🥇</span>
-        <div>
+          <div class="driver-stat-label"><span data-icon="podiums"></span><span data-i18n="statsBar.podiums">Pódios</span></div>
+        </button>
+        <button type="button" class="driver-stat-card" data-stat="wins">
           <div class="driver-stat-value" id="statWins">-</div>
-          <div class="driver-stat-label" data-i18n="statsBar.wins">Vitórias</div>
-        </div>
-      </button>
-      <button type="button" class="driver-stat-card reveal" data-stat="poles">
-        <span class="driver-stat-icon">🚩</span>
-        <div>
+          <div class="driver-stat-label"><span data-icon="wins"></span><span data-i18n="statsBar.wins">Vitórias</span></div>
+        </button>
+        <button type="button" class="driver-stat-card" data-stat="poles">
           <div class="driver-stat-value" id="statPoles">-</div>
-          <div class="driver-stat-label" data-i18n="statsBar.poles">Poles</div>
-        </div>
-      </button>
-      <button type="button" class="driver-stat-card reveal" data-stat="fastlaps">
-        <span class="driver-stat-icon">⚡</span>
-        <div>
+          <div class="driver-stat-label"><span data-icon="poles"></span><span data-i18n="statsBar.poles">Poles</span></div>
+        </button>
+        <button type="button" class="driver-stat-card" data-stat="fastlaps">
           <div class="driver-stat-value" id="statFastLaps">-</div>
-          <div class="driver-stat-label" data-i18n="statsBar.fastlaps">Fast Laps</div>
-        </div>
-      </button>
-      <button type="button" class="driver-stat-card reveal" data-stat="hattricks">
-        <span class="driver-stat-icon">🎩</span>
-        <div>
+          <div class="driver-stat-label"><span data-icon="fastlaps"></span><span data-i18n="statsBar.fastlaps">Fast Laps</span></div>
+        </button>
+        <button type="button" class="driver-stat-card" data-stat="hattricks">
           <div class="driver-stat-value" id="statHatTricks">-</div>
-          <div class="driver-stat-label" data-i18n="statsBar.hattricks">Hat-tricks</div>
-        </div>
-      </button>
-      <button type="button" class="driver-stat-card reveal" data-stat="chelems">
-        <span class="driver-stat-icon">👑</span>
-        <div>
+          <div class="driver-stat-label"><span data-icon="hattricks"></span><span data-i18n="statsBar.hattricks">Hat-tricks</span></div>
+        </button>
+        <button type="button" class="driver-stat-card" data-stat="chelems">
           <div class="driver-stat-value" id="statChelems">-</div>
-          <div class="driver-stat-label" data-i18n="statsBar.chelems">Chelems</div>
-        </div>
-      </button>
-      <button type="button" class="driver-stat-card reveal" data-stat="titles">
-        <span class="driver-stat-icon">🏆</span>
-        <div>
+          <div class="driver-stat-label"><span data-icon="chelems"></span><span data-i18n="statsBar.chelems">Chelems</span></div>
+        </button>
+        <button type="button" class="driver-stat-card" data-stat="titles">
           <div class="driver-stat-value" id="statTitles">-</div>
-          <div class="driver-stat-label" data-i18n="statsBar.titles">Títulos</div>
-        </div>
-      </button>
+          <div class="driver-stat-label"><span data-icon="titles"></span><span data-i18n="statsBar.titles">Títulos</span></div>
+        </button>
+      </div>
     </div>
   </section>
 
   <!-- GRÁFICO -->
-  <section class="section section-dark">
+  <section class="section">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag" data-i18n="chart.tag">// 01</span>
-        <h2 class="section-title" data-i18n="chart.title">Performance por Ano</h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="driver-chart-card reveal">
+      <h2 class="section-title" data-i18n="chart.title">Performance por Ano</h2>
+      <div class="driver-chart-card">
         <canvas id="yearlyChart"></canvas>
       </div>
     </div>
   </section>
 
   <!-- TIMELINE -->
-  <section class="section">
+  <section class="section section-mist">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag" data-i18n="timeline.tag">// 02</span>
-        <h2 class="section-title" data-i18n="timeline.title">Linha do Tempo</h2>
-        <div class="section-line"></div>
-      </div>
-      <div id="driverTimeline" class="driver-timeline reveal">
+      <h2 class="section-title" data-i18n="timeline.title">Linha do Tempo</h2>
+      <div id="driverTimeline" class="driver-timeline">
         <p class="driver-loading-text" data-i18n="tabs.loading">Carregando...</p>
       </div>
     </div>
@@ -144,27 +109,23 @@
   <!-- HISTÓRICO (TABS + SIDEBAR) -->
   <section class="section">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag" data-i18n="tabs.tag">// 03</span>
-        <h2 class="section-title" data-i18n="tabs.sectionTitle">Histórico Completo</h2>
-        <div class="section-line"></div>
-      </div>
+      <h2 class="section-title" data-i18n="tabs.sectionTitle">Histórico Completo</h2>
 
       <div class="driver-layout">
         <div class="driver-main">
-          <div class="driver-tabs-card reveal">
+          <div>
             <div class="driver-tabs">
               <button type="button" class="driver-tab-btn active" data-tab="anos">
-                <span>📅</span><span data-i18n="tabs.years">Histórico por Ano</span>
+                <span data-i18n="tabs.years">Histórico por Ano</span>
               </button>
               <button type="button" class="driver-tab-btn" data-tab="ligas">
-                <span>🏆</span><span data-i18n="tabs.leagues">Campeonatos por Liga</span>
+                <span data-i18n="tabs.leagues">Campeonatos por Liga</span>
               </button>
               <button type="button" class="driver-tab-btn" data-tab="circuitos">
-                <span>🏁</span><span data-i18n="tabs.circuits">Histórico de Circuitos</span>
+                <span data-i18n="tabs.circuits">Histórico de Circuitos</span>
               </button>
               <button type="button" class="driver-tab-btn" data-tab="marcos">
-                <span>🌟</span><span data-i18n="tabs.milestones">Primeiros Marcos</span>
+                <span data-i18n="tabs.milestones">Primeiros Marcos</span>
               </button>
             </div>
             <div class="driver-tab-panels">
@@ -185,28 +146,28 @@
         </div>
 
         <aside class="driver-sidebar">
-          <div class="driver-sidebar-card reveal">
+          <div class="driver-sidebar-card">
             <h3 class="driver-sidebar-title" data-i18n="sidebar.advancedTitle">Estatísticas Avançadas</h3>
             <div id="advancedStatsContainer" class="driver-highlights-list">
               <p class="driver-loading-text" data-i18n="tabs.loading">Carregando...</p>
             </div>
           </div>
 
-          <div class="driver-sidebar-card reveal">
+          <div class="driver-sidebar-card">
             <h3 class="driver-sidebar-title" data-i18n="sidebar.highlightsTitle">Destaques</h3>
             <div id="recordesContainer" class="driver-highlights-list">
               <p class="driver-loading-text" data-i18n="tabs.loading">Carregando...</p>
             </div>
           </div>
 
-          <div class="driver-sidebar-card reveal">
+          <div class="driver-sidebar-card">
             <h3 class="driver-sidebar-title" data-i18n="sidebar.teamStartTitle">Equipe &amp; Largada</h3>
             <div id="teamStartContainer" class="driver-highlights-list">
               <p class="driver-loading-text" data-i18n="tabs.loading">Carregando...</p>
             </div>
           </div>
 
-          <div class="driver-sidebar-card reveal">
+          <div class="driver-sidebar-card">
             <h3 class="driver-sidebar-title" data-i18n="sidebar.simuladorTitle">Por Simulador</h3>
             <div id="simuladorContainer" class="driver-highlights-list">
               <p class="driver-loading-text" data-i18n="tabs.loading">Carregando...</p>

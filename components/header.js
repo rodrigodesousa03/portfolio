@@ -4,20 +4,13 @@
   var page = cfg.page || 'portfolio';
   var active = cfg.active || '';
 
-  var lang = localStorage.getItem('lang') || 'pt';
-  var flagHtml = lang === 'pt' ? '&#x1F1E7;&#x1F1F7; <small>PT</small>' : '&#x1F1FA;&#x1F1F8; <small>EN</small>';
-
   function li(href, key, text, isActive) {
     return '<li><a href="' + href + '" data-i18n="' + key + '"' + (isActive ? ' class="active"' : '') + '>' + text + '</a></li>';
   }
 
   var home = page === 'portfolio' ? '' : (basePath + 'index.html');
 
-  var logoHtml = '<a href="' + home + '#hero" class="nav-logo" style="text-decoration:none">'
-    + '<span class="logo-bracket">&lt;</span>'
-    + '<span class="logo-text">RdS</span>'
-    + '<span class="logo-bracket">/&gt;</span>'
-    + '</a>';
+  var logoHtml = '<a href="' + home + '#hero" class="logo">RdS</a>';
   var linksHtml = [
     li(home + '#hero',      'nav.home',      'Início'),
     li(home + '#sobre',     'nav.about',     'Sobre'),
@@ -36,7 +29,7 @@
     + logoHtml
     + '<ul class="nav-links" id="nav-links">' + linksHtml + '</ul>'
     + '<button class="lang-toggle" id="lang-toggle" aria-label="Toggle language" title="Switch language">'
-    + '<span id="lang-flag">' + flagHtml + '</span>'
+    + '<span class="lang-pt">PT</span><span class="lang-en">EN</span>'
     + '</button>'
     + '<button class="hamburger" id="hamburger" aria-label="Menu">'
     + '<span></span><span></span><span></span>'
