@@ -5,6 +5,14 @@
 
 .icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
 
+/* Linhas clicáveis são botões de verdade, sem a aparência padrão */
+.driver-medal, .driver-timeline-marker, .driver-acc-header, button.driver-race-item, button.driver-highlight-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
 /* ------------------------------------------ HERO */
 .driver-hero {
   position: relative;
@@ -45,6 +53,7 @@
 .driver-hero-medals { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
 .driver-medal {
+  width: auto;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -120,12 +129,19 @@
 /* ------------------------------------------ GRÁFICO */
 .driver-chart-card { position: relative; height: 420px; }
 
+.driver-chart-card[hidden] { display: none; }
+.chart-data { margin-top: 24px; overflow-x: auto; }
+.chart-data summary { width: fit-content; padding: 10px 0; font-weight: 700; cursor: pointer; }
+.chart-data table { width: 100%; max-width: 720px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.chart-data th, .chart-data td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+.chart-data th:first-child { text-align: left; }
+
 /* ------------------------------------------ LINHA DO TEMPO */
 .driver-timeline-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 
-.driver-timeline-marker { position: relative; padding: 38px 14px 14px 0; cursor: pointer; line-height: 1.3; }
+.driver-timeline-marker { display: flex; flex-direction: column; align-items: flex-start; height: 100%; position: relative; padding: 38px 14px 14px 0; cursor: pointer; line-height: 1.3; }
 .driver-timeline-marker::before { content: ''; position: absolute; left: 0; right: 0; top: 14px; height: 4px; background: var(--ink); }
-.driver-timeline-marker:last-child::before { right: auto; width: 16px; }
+.driver-timeline-track li:last-child .driver-timeline-marker::before { right: auto; width: 16px; }
 
 .driver-timeline-dot {
   position: absolute;
@@ -141,18 +157,12 @@
 }
 
 .driver-timeline-marker:hover .driver-timeline-dot { background: var(--orange); color: var(--ink); }
+.driver-timeline-date, .driver-timeline-label, .driver-timeline-track-name { display: block; }
 .driver-timeline-date { font-size: .9rem; font-weight: 600; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .driver-timeline-label { font-weight: 700; margin-top: 4px; }
 .driver-timeline-track-name { font-size: .95rem; color: var(--text-dim); margin-top: 4px; overflow-wrap: anywhere; }
 
 /* ------------------------------------------ HISTÓRICO */
-.driver-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: start;
-}
-
 .driver-tabs { display: flex; border-bottom: 3px solid var(--ink); }
 
 .driver-tab-btn {
@@ -179,6 +189,8 @@
 .driver-acc-header { display: flex; align-items: center; gap: 16px; padding: 18px 12px; cursor: pointer; }
 .driver-acc-header:hover { background: var(--mist); }
 .driver-acc-header-left { flex: 1; }
+.driver-acc-meta { display: block; }
+.driver-show-all { margin-top: 24px; cursor: pointer; background: none; }
 .driver-acc-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-weight: 800; font-stretch: 115%; font-size: 1.3rem; line-height: 1.2; }
 .driver-acc-meta { font-size: .95rem; color: var(--text-dim); }
 .driver-acc-mini-stats { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -196,6 +208,8 @@
 .driver-acc-item.nested .driver-acc-header { padding: 13px 12px; }
 
 /* ------------------------------------------ LINHA DE CORRIDA */
+.driver-race-item, .driver-race-main, .driver-race-track, .driver-race-meta { line-height: 1.35; }
+.driver-race-track, .driver-race-meta { display: block; }
 .driver-race-item { display: flex; align-items: center; gap: 14px; padding: 9px 12px; cursor: pointer; }
 .driver-race-item:hover { background: var(--mist); }
 
@@ -230,24 +244,18 @@
 .driver-top3-list li { display: flex; gap: 8px; padding-top: 7px; line-height: 1.3; }
 .driver-top3-value { margin-left: auto; font-weight: 700; }
 
-/* ------------------------------------------ MARCOS */
-.driver-marcos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
-.driver-marco-item { display: flex; gap: 14px; padding: 18px 12px; border-bottom: 1px solid var(--line); cursor: pointer; line-height: 1.35; }
-.driver-marco-item:hover { background: var(--mist); }
-.driver-marco-icon .icon { width: 26px; height: 26px; }
-.driver-marco-title { font-weight: 700; font-size: 1.1rem; }
-.driver-marco-meta { font-size: .92rem; color: var(--text-dim); }
-
-/* ------------------------------------------ LATERAL */
-.driver-sidebar { display: grid; gap: 44px; }
+/* ------------------------------------------ RESUMO EM NÚMEROS */
+.driver-sidebar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px; margin-bottom: 64px; }
 .driver-sidebar-title { font-size: 1.3rem; padding-bottom: 12px; border-bottom: 3px solid var(--orange); }
 
-.driver-highlight-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.driver-highlight-item, button.driver-highlight-item { border-bottom: 1px solid var(--line); }
+.driver-highlight-item { line-height: 1.4; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .driver-highlight-label { color: var(--text-dim); }
 .driver-highlight-value { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------ POPOVERS */
-.driver-has-popover { position: relative; cursor: help; }
+.driver-has-popover { position: relative; }
+.driver-has-popover > button { cursor: pointer; }
 .driver-has-popover .driver-highlight-label { text-decoration: underline dotted #8a8a8a; text-underline-offset: 4px; }
 .driver-has-popover:hover .driver-highlight-label { color: var(--ink); }
 
@@ -255,9 +263,9 @@
   display: none;
   position: absolute;
   z-index: 60;
-  bottom: calc(100% + 6px);
-  right: 0;
-  width: min(300px, 100%);
+  top: 100%;
+  left: 0;
+  width: max(100%, 270px);
   padding: 14px 16px;
   background: var(--ink);
   color: #fff;
@@ -265,9 +273,9 @@
   line-height: 1.4;
 }
 
-.driver-has-popover:hover .driver-popover,
-.driver-has-popover:focus-within .driver-popover,
+.driver-has-popover.open { z-index: 61; }
 .driver-has-popover.open .driver-popover { display: block; }
+.driver-sidebar-card:last-child .driver-popover { left: auto; right: 0; }
 
 .driver-popover-title { font-weight: 700; margin-bottom: 8px; }
 .driver-popover-list { display: grid; gap: 5px; }
@@ -283,16 +291,9 @@
 .driver-popover-item-sub { flex: none; color: var(--on-ink-dim); }
 
 /* ------------------------------------------ MODAIS */
-.driver-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 3000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
-  background: rgba(19, 19, 19, .8);
-}
+.driver-modal-overlay { border: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: rgba(19, 19, 19, .8); color: var(--ink); }
+.driver-modal-overlay[open] { display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.driver-modal-overlay::backdrop { background: none; }
 
 .driver-modal {
   position: relative;
@@ -338,8 +339,8 @@
 
 .driver-modal-sort-btn:hover { background: var(--ink); color: #fff; }
 .driver-modal-list { max-height: 58vh; overflow-y: auto; margin-top: 14px; }
-.driver-modal-list-item.static { cursor: default; border-bottom: 1px solid var(--line); }
-.driver-modal-list-item.static:hover { background: none; }
+.driver-race-item.static { cursor: default; border-bottom: 1px solid var(--line); }
+.driver-race-item.static:hover { background: none; }
 
 .driver-race-result { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 6vw, 56px); padding: 24px 12px; margin-bottom: 20px; background: var(--mist); }
 .driver-race-result-pos { text-align: center; min-width: 76px; }
@@ -359,16 +360,22 @@
 .driver-race-modal-video-container iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .driver-race-modal-no-video { padding: 36px 16px; text-align: center; color: var(--text-dim); border: 2px solid var(--line); }
 
+/* ------------------------------------------ CONVITE */
+.driver-cta .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; }
+.driver-cta h2 { font-size: clamp(1.8rem, 3.6vw, 2.8rem); }
+.driver-cta p { margin-top: 12px; font-size: 1.1rem; }
+.driver-cta .btn:hover { background: #fff; }
+
 /* ------------------------------------------ RESPONSIVO */
-@media (max-width: 1000px) {
-  .driver-layout { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1199px) {
   .driver-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .driver-popover, .driver-sidebar-card:last-child .driver-popover { position: static; width: 100%; }
 
   /* linha do tempo na vertical */
   .driver-timeline-track { grid-auto-flow: row; }
   .driver-timeline-marker { padding: 0 0 24px 50px; min-height: 60px; }
   .driver-timeline-marker::before { left: 14px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; }
-  .driver-timeline-marker:last-child::before { display: none; }
+  .driver-timeline-track li:last-child .driver-timeline-marker::before { display: none; }
   .driver-timeline-date { margin-top: 0; }
 }
 
@@ -385,7 +392,8 @@
   .driver-stat-card { padding: 18px 8px; }
   .driver-chart-card { height: 340px; margin: 0 -8px; }
 
-  .driver-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .driver-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .driver-tab-btn { padding: 10px 6px; font-size: .92rem; }
   .driver-acc-header { flex-wrap: wrap; position: relative; gap: 6px 16px; padding: 14px 40px 14px 8px; }
   .driver-acc-item.nested .driver-acc-header { padding-right: 40px; }
   .driver-acc-header-left { flex-basis: 100%; }
@@ -393,6 +401,6 @@
   .driver-acc-toggle-icon { position: absolute; right: 14px; top: 26px; }
   .driver-acc-body-inner { padding-left: 8px; }
   .driver-race-item { padding: 9px 4px; }
-  .driver-marcos-grid, .driver-sidebar { grid-template-columns: minmax(0, 1fr); }
+  .driver-sidebar { grid-template-columns: minmax(0, 1fr); }
   .driver-modal { padding: 20px 16px; }
 }

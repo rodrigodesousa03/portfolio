@@ -4,20 +4,27 @@
 // =============================================
 const i18nData = {
   pt: {
+    meta: {
+      home: "Rodrigo de Sousa | Engenheiro de Software Especialista",
+      cv: "Rodrigo de Sousa - Currículo - Engenheiro de Software Especialista"
+    },
+    footer: { place: "Barueri, São Paulo, Brasil" },
     nav: { career: "Carreira", projects: "Projetos", partner: "Parcerias", driver: "Piloto", cv: "Currículo" },
     hero: {
-      headline: "Engenheiro de software especialista em backend, com Go e Java.",
-      sub: "Trabalho no PicPay desde 2024 e tenho mais de 10 anos de experiência. Moro em Barueri, São Paulo.",
+      headline: "Engenheiro de software especialista em backend, com Go e Java.",
+      sub: "Trabalho no PicPay desde 2024 e programo há mais de 10 anos. Fora do trabalho, crio sistemas e sites para o automobilismo virtual.",
       doors: "O que traz você aqui?",
       d1: "Estou recrutando", d1sub: "Cargo atual, trajetória, formação e currículo",
-      d2: "Sou de tecnologia", d2sub: "O que eu já construí, o código e a stack",
-      d3: "Quero uma parceria", d3sub: "No que posso ajudar e como falar comigo"
+      d2: "Sou de tecnologia", d2sub: "Meus projetos e a stack que uso",
+      d3: "Quero uma parceria", d3sub: "O que já fiz, no que posso ajudar e como falar comigo"
     },
     carreira: {
-      title: "Mais de dez anos de backend, hoje no PicPay",
-      lead: "Já atuei em startups, fintechs e grandes empresas do mercado brasileiro, como desenvolvedor e como líder técnico. Meu trabalho é construir sistemas robustos, escaláveis e de alta performance.",
+      title: "Minha carreira, hoje no PicPay",
+      lead: "Entrei no PicPay em 2024 como sênior e fui promovido a especialista em agosto de 2026. Antes, fui líder técnico na NAPP e passei por Getnet Brasil e DOit.",
       cvBtn: "Ver currículo",
-      eduTitle: "Formação"
+      eduTitle: "Formação",
+      jobBtn: "Falar sobre uma vaga",
+      jobSubject: "Vaga para Rodrigo de Sousa"
     },
     jobs: {
       j1Date: "ago/2026 a hoje", j1Role: "Engenheiro de Software Especialista",
@@ -34,130 +41,172 @@ const i18nData = {
     projetos: {
       title: "O que construo fora do trabalho",
       lead: "Corro em simuladores desde 2018, e meus projetos pessoais giram em torno do automobilismo virtual.",
-      hubDesc: "Sistema completo para gerenciar e exibir resultados de corridas virtuais, com dados de pilotos, campeonatos e estatísticas detalhadas.",
-      hub1: "Pilotos", hub2: "Campeonatos", hub3: "Resultados", hub4: "Estatísticas",
-      resDesc: "Ferramenta desktop que transforma os logs dos simuladores em resultados formatados. Suporta iRacing, Assetto Corsa, Automobilista, rFactor e outros. O código está no GitHub, com 37 releases publicadas.",
+      hubDesc: "Reúne os resultados de uma liga virtual em um só lugar: pilotos, campeonatos, corridas e estatísticas.",
+      resDesc: "Depois da corrida, o simulador gera um arquivo difícil de ler. Este programa transforma esse arquivo em uma tabela de resultados. Funciona com iRacing, Assetto Corsa, Automobilista, rFactor e outros, e já teve 37 versões publicadas.",
       resLog: "Log do simulador", resOut: "Resultado formatado", resNote: "Exemplo ilustrativo", resDriver: "Piloto",
-      gripDesc: "Site oficial da equipe de automobilismo virtual pela qual corro, no ar com toda a história dela desde 2008.",
+      gripDesc: "Site oficial da equipe de automobilismo virtual pela qual corro, com a história dela desde 2008.",
       grip1: "pilotos", grip2: "títulos", grip3: "anos de história",
-      visitSite: "Visitar site", viewGithub: "Ver código no GitHub"
+      visitSite: "Visitar site", viewGithub: "Ver código no GitHub",
+      hubBtn: "Ver o Race Hub da F1BC",
+      hubOut: "Classificação do campeonato",
+      points: "pontos",
+      releases: "Ver versões publicadas"
     },
     stack: {
       title: "Stack",
-      main: "Principais", mainDesc: "Go e Java com Spring Boot, em APIs REST e microserviços.",
+      main: "Principais", mainDesc: "Java com Spring Boot, e Go, em APIs REST e microsserviços.",
       data: "Dados", msg: "Mensageria", ops: "Entrega e operação", quality: "Qualidade", other: "Também uso",
       tests: "Testes automatizados"
     },
     parceria: {
-      title: "Quer construir algo comigo?",
-      lead: "Estou aberto a novos projetos, desafios técnicos e colaborações. Escolha o assunto e o e-mail já abre com o título preenchido.",
-      p1: "Tirar um projeto do papel", p1sub: "Um sistema, uma API ou um site",
-      p2: "Resolver um desafio técnico", p2sub: "Arquitetura, desempenho, integração",
-      p3: "Algo no automobilismo virtual", p3sub: "Para ligas, equipes e campeonatos",
-      or: "Ou me encontre por aqui"
+      title: "Vamos conversar sobre o seu projeto?",
+      lead: "Tem um projeto, um problema para resolver ou uma ideia? Escolha o assunto e me conte em poucas linhas.",
+      p1: "Um sistema ou site para minha liga ou equipe", p1sub: "Resultados, campeonatos, estatísticas, história da equipe",
+      p2: "Um sistema ou site para outra ideia", p2sub: "Do zero ou a partir de algo que já existe",
+      p3: "Ajuda com um problema técnico", p3sub: "Sistema lento, integração entre sistemas, decisões de arquitetura",
+      or: "Se o seu e-mail não abrir, use o endereço:",
+      proof: "O que já fiz nessa linha",
+      proof1: "Site com pilotos, campeonatos, resultados e estatísticas de uma liga.",
+      proof2: "Programa que lê o arquivo do simulador e monta o resultado da corrida.",
+      proof3: "Site da minha equipe, com a história dela desde 2008.",
+      p1subject: "Projeto para minha liga ou equipe",
+      p2subject: "Tenho uma ideia de projeto",
+      p3subject: "Preciso de ajuda com um problema técnico",
+      body: "Oi, Rodrigo.\n\nO que eu preciso:\n\nPara quem é:\n\nPrazo, se houver:\n",
+      copy: "Copiar e-mail",
+      copied: "E-mail copiado",
+      gmail: "Abrir no Gmail"
     },
     piloto: {
-      title: "Também sou piloto virtual", races: "corridas", wins: "vitórias", titles: "títulos",
-      btn: "Ver meu histórico completo"
+      title: "Também sou piloto virtual", races: "corridas", wins: "vitórias", titles: "títulos de piloto",
+      btn: "Ver meu histórico completo",
+      teamTitles: "títulos de construtores"
     },
     cv: {
-      print: "Imprimir ou salvar em PDF", role: "Engenheiro de Software Especialista",
+      print: "Baixar currículo em PDF", role: "Engenheiro de Software Especialista",
       summaryTitle: "Resumo", expTitle: "Experiência", projTitle: "Projetos pessoais",
-      summary: "Engenheiro de software com mais de 10 anos de experiência em backend, especializado em Go, Java, microserviços e APIs de alto desempenho. Forte domínio de mensageria, bancos relacionais e não relacionais e práticas de DevOps e Cloud. Já atuei como líder técnico.",
+      summary: "Engenheiro de software especialista no PicPay, promovido em agosto de 2026, com mais de 10 anos de experiência em backend. Trabalho com Go, Java e Spring Boot em microsserviços e APIs REST, com mensageria (Kafka, SQS, SNS) e bancos relacionais e não relacionais. Fui líder técnico na NAPP de 2022 a 2024.",
       hub: "Sistema de gerenciamento e exibição de resultados de corridas virtuais. Go, REST API.",
       res: "Ferramenta que transforma logs de simuladores em resultados formatados. Java, 37 releases.",
-      grip: "Site oficial da equipe Grip Racing. HTML, CSS e JavaScript."
+      grip: "Site oficial da equipe Grip Racing. HTML, CSS e JavaScript.",
+      place: "Barueri, São Paulo, Brasil"
     }
   },
   en: {
+    meta: {
+      home: "Rodrigo de Sousa | Specialist Software Engineer",
+      cv: "Rodrigo de Sousa - Résumé - Specialist Software Engineer"
+    },
+    footer: { place: "Barueri, São Paulo, Brazil" },
     nav: { career: "Career", projects: "Projects", partner: "Work together", driver: "Driver", cv: "Résumé" },
     hero: {
       headline: "Specialist backend engineer, working with Go and Java.",
-      sub: "I have been at PicPay since 2024 and have more than 10 years of experience. I live in Barueri, São Paulo, Brazil.",
+      sub: "I have been at PicPay since 2024 and have over 10 years of experience. Outside work, I build systems and websites for virtual racing.",
       doors: "What brings you here?",
       d1: "I'm recruiting", d1sub: "Current role, career, education and résumé",
-      d2: "I work in tech", d2sub: "What I have built, the code and the stack",
-      d3: "I want to team up", d3sub: "How I can help and how to reach me"
+      d2: "I work in tech", d2sub: "My projects and the stack I use",
+      d3: "I have a project or an idea", d3sub: "What I have done, how I can help and how to reach me"
     },
     carreira: {
-      title: "Over ten years of backend, now at PicPay",
-      lead: "I have worked at startups, fintechs and large companies in the Brazilian market, as a developer and as a tech lead. My job is building robust, scalable, high-performance systems.",
+      title: "My career, now at PicPay",
+      lead: "I joined PicPay in 2024 at senior level and was promoted to specialist in August 2026. Before that, I was a tech lead at NAPP and worked at Getnet Brasil and DOit.",
       cvBtn: "View résumé",
-      eduTitle: "Education"
+      eduTitle: "Education",
+      jobBtn: "Talk about a role",
+      jobSubject: "Role for Rodrigo de Sousa"
     },
     jobs: {
-      j1Date: "Aug 2026 to today", j1Role: "Specialist Software Engineer",
-      j2Date: "Aug 2024 to Aug 2026", j2Role: "Senior Systems Development Analyst",
+      j1Date: "Aug 2026 to present", j1Role: "Specialist Software Engineer",
+      j2Date: "Aug 2024 to Aug 2026", j2Role: "Senior Software Engineer",
       j3Date: "Nov 2022 to Aug 2024", j3Role: "Tech Lead",
       j4Date: "Apr 2022 to Nov 2022", j4Role: "Senior Software Engineer",
-      j5Date: "Jul 2021 to Apr 2022", j5Role: "Senior Development Analyst",
+      j5Date: "Jul 2021 to Apr 2022", j5Role: "Senior Software Engineer",
       j6Date: "Aug 2015 to Jul 2021", j6Role: "Java Developer"
     },
     edu: {
-      e1: "Postgraduate degree in Software Factory Project Development and Management",
+      e1: "Postgraduate degree in Software Project Development and Management",
       e2: "Bachelor's degree in Information Systems"
     },
     projetos: {
       title: "What I build outside work",
       lead: "I have raced in simulators since 2018, and my personal projects revolve around virtual motorsport.",
-      hubDesc: "Complete system for managing and displaying virtual racing results, with driver data, championships and detailed statistics.",
-      hub1: "Drivers", hub2: "Championships", hub3: "Results", hub4: "Statistics",
-      resDesc: "Desktop tool that turns simulator logs into formatted results. Supports iRacing, Assetto Corsa, Automobilista, rFactor and others. The code is on GitHub, with 37 published releases.",
+      hubDesc: "Brings a virtual league's results together in one place: drivers, championships, races and statistics.",
+      resDesc: "After a race, the simulator leaves behind a file that is hard to read. This program turns it into a results table. It works with iRacing, Assetto Corsa, Automobilista, rFactor and others, and has had 37 releases.",
       resLog: "Simulator log", resOut: "Formatted result", resNote: "Illustrative example", resDriver: "Driver",
-      gripDesc: "Official website of the virtual racing team I drive for, telling its whole story since 2008.",
+      gripDesc: "Official website of the virtual racing team I drive for, with its history since 2008.",
       grip1: "drivers", grip2: "titles", grip3: "years of history",
-      visitSite: "Visit site", viewGithub: "View code on GitHub"
+      visitSite: "Visit site", viewGithub: "View code on GitHub",
+      hubBtn: "See F1BC's Race Hub",
+      hubOut: "Championship standings",
+      points: "points",
+      releases: "See releases"
     },
     stack: {
       title: "Stack",
-      main: "Main", mainDesc: "Go and Java with Spring Boot, in REST APIs and microservices.",
+      main: "Main", mainDesc: "Java with Spring Boot, and Go, in REST APIs and microservices.",
       data: "Data", msg: "Messaging", ops: "Delivery and operations", quality: "Quality", other: "I also use",
       tests: "Automated testing"
     },
     parceria: {
-      title: "Want to build something with me?",
-      lead: "I am open to new projects, technical challenges and collaborations. Pick a subject and the e-mail opens with the title filled in.",
-      p1: "Get a project off the ground", p1sub: "A system, an API or a website",
-      p2: "Solve a technical challenge", p2sub: "Architecture, performance, integration",
-      p3: "Something in virtual racing", p3sub: "For leagues, teams and championships",
-      or: "Or find me here"
+      title: "Want to talk about your project?",
+      lead: "Got a project, a problem to solve or an idea? Pick a subject and tell me about it in a few lines.",
+      p1: "A system or site for my league or team", p1sub: "Results, championships, statistics, team history",
+      p2: "A system or site for another idea", p2sub: "From scratch or building on what you have",
+      p3: "Help with a technical problem", p3sub: "Slow systems, integrations, architecture decisions",
+      or: "If your email app does not open, use the address:",
+      proof: "Things I have already built",
+      proof1: "A site with a league's drivers, championships, results and statistics.",
+      proof2: "A program that reads the simulator's file and builds the race results.",
+      proof3: "My team's website, with its history since 2008.",
+      p1subject: "Project for my league or team",
+      p2subject: "I have a project idea",
+      p3subject: "I need help with a technical problem",
+      body: "Hi Rodrigo,\n\nWhat I need:\n\nWho it is for:\n\nDeadline, if any:\n",
+      copy: "Copy email",
+      copied: "Email copied",
+      gmail: "Open in Gmail"
     },
     piloto: {
-      title: "I am also a virtual racing driver", races: "races", wins: "wins", titles: "titles",
-      btn: "See my full record"
+      title: "I am also a virtual racing driver", races: "races", wins: "wins", titles: "driver titles",
+      btn: "See my full record",
+      teamTitles: "constructors' titles"
     },
     cv: {
-      print: "Print or save as PDF", role: "Specialist Software Engineer",
+      print: "Download résumé (PDF)", role: "Specialist Software Engineer",
       summaryTitle: "Summary", expTitle: "Experience", projTitle: "Personal projects",
-      summary: "Software engineer with more than 10 years of backend experience, specialized in Go, Java, microservices and high-performance APIs. Strong command of messaging, relational and non-relational databases, and DevOps and Cloud practices. Previously a tech lead.",
+      summary: "Specialist software engineer at PicPay, promoted in August 2026, with more than 10 years of backend experience. I work with Go, Java and Spring Boot on microservices and REST APIs, with messaging (Kafka, SQS, SNS) and relational and non-relational databases. Tech lead at NAPP from 2022 to 2024.",
       hub: "System for managing and displaying virtual racing results. Go, REST API.",
       res: "Tool that turns simulator logs into formatted results. Java, 37 releases.",
-      grip: "Official website of the Grip Racing team. HTML, CSS and JavaScript."
+      grip: "Official website of the Grip Racing team. HTML, CSS and JavaScript.",
+      place: "Barueri, São Paulo, Brazil"
     }
   }
 };
-
-let currentLang = localStorage.getItem('lang') || 'pt';
 
 function getKey(obj, path) {
   return path.split('.').reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : null), obj);
 }
 
+const EMAIL = 'rdsousa91@gmail.com';
+const text = key => getKey(i18nData[SiteLang.get()], key);
+
 function applyTranslations() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    const val = getKey(i18nData[currentLang], el.dataset.i18n);
+    const val = text(el.dataset.i18n);
     if (val !== null) el.textContent = val;
   });
-  // O assunto do e-mail acompanha o idioma
+  // Assunto e corpo do e-mail acompanham o idioma
   document.querySelectorAll('[data-subject]').forEach(el => {
-    el.href = 'mailto:rdsousa91@gmail.com?subject=' + encodeURIComponent(getKey(i18nData[currentLang], el.dataset.subject));
+    const body = el.dataset.body ? '&body=' + encodeURIComponent(text(el.dataset.body).replace(/\n/g, '\r\n')) : '';
+    el.href = `mailto:${EMAIL}?subject=${encodeURIComponent(text(el.dataset.subject))}${body}`;
   });
-  document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en';
+  const cv = document.getElementById('cvDownload');
+  if (cv) cv.href = SiteLang.get() === 'pt' ? 'Rodrigo-de-Sousa-Curriculo.pdf' : 'Rodrigo-de-Sousa-Resume.pdf';
+  SiteLang.apply();
 }
 
 document.getElementById('lang-toggle').addEventListener('click', () => {
-  currentLang = currentLang === 'pt' ? 'en' : 'pt';
-  localStorage.setItem('lang', currentLang);
+  SiteLang.toggle();
   applyTranslations();
 });
 
@@ -165,23 +214,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
 applyTranslations();
 
 // =============================================
-// MENU
+// MENU — destaca a seção visível
 // =============================================
-const hamburger = document.getElementById('hamburger');
-const navLinks = document.querySelector('.nav-links');
-
-hamburger.addEventListener('click', () => {
-  hamburger.classList.toggle('open');
-  navLinks.classList.toggle('open');
-});
-
-navLinks.querySelectorAll('a').forEach(a => {
-  a.addEventListener('click', () => {
-    hamburger.classList.remove('open');
-    navLinks.classList.remove('open');
-  });
-});
-
 const sectionObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     const link = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
@@ -192,36 +226,53 @@ const sectionObserver = new IntersectionObserver(entries => {
 document.querySelectorAll('section[id]').forEach(s => sectionObserver.observe(s));
 
 // =============================================
-// CARREIRA — barras proporcionais ao tempo em cada cargo
-// data-from / data-to no formato AAAA-MM; sem data-to, vai até hoje.
+// CARREIRA — a faixa do emprego atual cresce com o tempo
+// flex-grow de cada empresa = meses trabalhados
 // =============================================
-const career = document.querySelector('.career');
-if (career) {
-  const today = new Date();
-  const toYears = s => { const [y, m] = s.split('-').map(Number); return y + (m - 1) / 12; };
-  const start = 2015;
-  const end = today.getFullYear() + (today.getMonth() + 1) / 12;
-  const pct = v => ((v - start) / (end - start)) * 100;
-
-  career.querySelectorAll('li').forEach(li => {
-    const from = toYears(li.dataset.from);
-    const to = li.dataset.to ? toYears(li.dataset.to) : end;
-    li.style.setProperty('--from', pct(from) + '%');
-    li.style.setProperty('--size', (pct(to) - pct(from)) + '%');
-  });
-
-  document.querySelector('.career-axis').innerHTML = [2015, 2018, 2021, 2024]
-    .map(y => `<span style="left:${pct(y)}%">${y}</span>`).join('');
+const stripNow = document.getElementById('stripNow');
+if (stripNow) {
+  const now = new Date();
+  stripNow.style.flexGrow = (now.getFullYear() - 2024) * 12 + now.getMonth() + 1 - 7;
 }
 
 // =============================================
-// PILOTO — números vindos do mesmo CSV da página do piloto
+// CONTATO — copiar e-mail
 // =============================================
-if (window.DriverData && document.getElementById('homeRaces')) {
-  DriverData.loadDriverData().then(({ etapas }) => {
-    const s = DriverData.computeStatsBar(etapas);
-    document.getElementById('homeRaces').textContent = s.corridas;
-    document.getElementById('homeWins').textContent = s.vitorias;
-    document.getElementById('homeTitles').textContent = s.titulos + s.construtores;
-  }).catch(() => { /* ficam os números já escritos no HTML */ });
+const copyBtn = document.getElementById('copyEmail');
+if (copyBtn) {
+  let copyTimer;
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch (e) {
+      return; // sem permissão: o endereço continua visível ao lado
+    }
+    copyBtn.textContent = text('parceria.copied');
+    document.getElementById('copyStatus').textContent = text('parceria.copied');
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copyBtn.textContent = text('parceria.copy');
+      document.getElementById('copyStatus').textContent = '';
+    }, 2500);
+  });
+}
+
+// =============================================
+// PILOTO — números do mesmo CSV da página do piloto,
+// baixado só quando a seção está perto de aparecer
+// =============================================
+const pilotSection = document.getElementById('piloto');
+if (pilotSection && window.DriverData) {
+  const pilotObserver = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    pilotObserver.disconnect();
+    DriverData.loadDriverData().then(({ etapas }) => {
+      const s = DriverData.computeStatsBar(etapas);
+      document.getElementById('homeRaces').textContent = s.corridas;
+      document.getElementById('homeWins').textContent = s.vitorias;
+      document.getElementById('homeTitles').textContent = s.titulos;
+      document.getElementById('homeTeamTitles').textContent = s.construtores;
+    }).catch(() => { /* ficam os números já escritos no HTML */ });
+  }, { rootMargin: '800px' });
+  pilotObserver.observe(pilotSection);
 }

@@ -1,7 +1,6 @@
 // =============================================
 // DRIVER — DATA LAYER (parsing + aggregation)
 // Fonte principal: estatisticas-etapas.csv (1 linha por corrida).
-// Fonte secundária: estatisticas-circuitos.csv (só a mini-tabela "Top 3 Por Circuito").
 // Tudo é calculado a partir do Etapas.csv — nenhum pré-agregado é confiado.
 // =============================================
 (function () {
@@ -107,7 +106,10 @@
   // próprio agrupamento por Pista feito com base em Etapas.csv (computeByCircuito),
   // que é sempre confiável. Ver computeTop3Circuitos() abaixo.
   async function loadDriverData() {
-    const etapasTxt = await fetch(((window.siteConfig || {}).basePath || '') + 'data/estatisticas-etapas.csv').then(r => r.text());
+    const etapasTxt = await fetch(((window.siteConfig || {}).basePath || '') + 'data/estatisticas-etapas.csv').then(r => {
+      if (!r.ok) throw new Error('CSV: HTTP ' + r.status);
+      return r.text();
+    });
     const etapas = parseCSVSimple(etapasTxt).filter(isValidRow);
     return { etapas };
   }

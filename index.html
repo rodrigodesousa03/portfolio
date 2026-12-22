@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rodrigo de Sousa | Engenheiro de Software Especialista</title>
+  <title data-i18n="meta.home">Rodrigo de Sousa | Engenheiro de Software Especialista</title>
   <meta name="description" content="Engenheiro de software especialista em backend, com Go e Java. Carreira, projetos, stack e contato." />
+  <link rel="canonical" href="https://rodrigodesousa.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rodrigodesousa.dev/" />
+  <meta property="og:title" content="Rodrigo de Sousa | Engenheiro de Software Especialista" />
+  <meta property="og:description" content="Engenheiro de software especialista em backend, com Go e Java. Carreira, projetos, stack e contato." />
+  <meta property="og:image" content="https://rodrigodesousa.dev/data/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet" />
@@ -14,12 +21,13 @@
 <body>
   <div id="header-placeholder"></div>
 
+  <main id="conteudo" tabindex="-1">
   <!-- ENTRADA: três caminhos -->
   <section class="hero" id="hero">
     <div class="hero-inner">
       <h1>Rodrigo de Sousa</h1>
-      <p class="hero-headline" data-i18n="hero.headline">Engenheiro de software especialista em backend, com Go e Java.</p>
-      <p class="hero-sub" data-i18n="hero.sub">Trabalho no PicPay desde 2024 e tenho mais de 10 anos de experiência. Moro em Barueri, São Paulo.</p>
+      <p class="hero-headline" data-i18n="hero.headline">Engenheiro de software especialista em backend, com Go e Java.</p>
+      <p class="hero-sub" data-i18n="hero.sub">Trabalho no PicPay desde 2024 e programo há mais de 10 anos. Fora do trabalho, crio sistemas e sites para o automobilismo virtual.</p>
       <p class="hero-ask" id="hero-ask" data-i18n="hero.doors">O que traz você aqui?</p>
     </div>
     <nav class="doors" aria-labelledby="hero-ask">
@@ -33,14 +41,14 @@
       <a href="#projetos" class="door door-2">
         <span class="door-text">
           <strong data-i18n="hero.d2">Sou de tecnologia</strong>
-          <span data-i18n="hero.d2sub">O que eu já construí, o código e a stack</span>
+          <span data-i18n="hero.d2sub">Meus projetos e a stack que uso</span>
         </span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v17M4 12.5l8 8 8-8"/></svg>
       </a>
       <a href="#parceria" class="door door-3">
         <span class="door-text">
           <strong data-i18n="hero.d3">Quero uma parceria</strong>
-          <span data-i18n="hero.d3sub">No que posso ajudar e como falar comigo</span>
+          <span data-i18n="hero.d3sub">O que já fiz, no que posso ajudar e como falar comigo</span>
         </span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v17M4 12.5l8 8 8-8"/></svg>
       </a>
@@ -51,78 +59,50 @@
   <section class="section" id="carreira">
     <div class="container">
       <div class="intro">
-        <h2 data-i18n="carreira.title">Mais de dez anos de backend, hoje no PicPay</h2>
+        <h2 data-i18n="carreira.title">Minha carreira, hoje no PicPay</h2>
         <div>
-          <p data-i18n="carreira.lead">Já atuei em startups, fintechs e grandes empresas do mercado brasileiro, como desenvolvedor e como líder técnico. Meu trabalho é construir sistemas robustos, escaláveis e de alta performance.</p>
+          <p data-i18n="carreira.lead">Entrei no PicPay em 2024 como sênior e fui promovido a especialista em agosto de 2026. Antes, fui líder técnico na NAPP e passei por Getnet Brasil e DOit.</p>
           <div class="actions">
             <a href="curriculo/index.html" class="btn btn-primary" data-i18n="carreira.cvBtn">Ver currículo</a>
             <a href="https://www.linkedin.com/in/rodrigodesousa03" target="_blank" rel="noopener" class="btn">LinkedIn</a>
+            <a data-subject="carreira.jobSubject" href="mailto:rdsousa91@gmail.com" class="btn" data-i18n="carreira.jobBtn">Falar sobre uma vaga</a>
           </div>
         </div>
       </div>
+      <div class="career-strip" aria-hidden="true">
+        <span style="flex-grow:71">DOit</span>
+        <span style="flex-grow:9">Getnet</span>
+        <span style="flex-grow:28">NAPP</span>
+        <span style="flex-grow:29" id="stripNow">PicPay</span>
+      </div>
       <ol class="career">
-        <li data-from="2026-08" class="current">
-          <div class="career-job">
-            <h3>PicPay</h3>
-            <p data-i18n="jobs.j1Role">Engenheiro de Software Especialista</p>
-          </div>
-          <div class="career-time">
-            <span class="career-bar"></span>
-            <span class="career-date" data-i18n="jobs.j1Date">ago/2026 a hoje</span>
-          </div>
+        <li>
+          <h3>PicPay</h3>
+          <ul>
+            <li><strong data-i18n="jobs.j1Role">Engenheiro de Software Especialista</strong><span data-i18n="jobs.j1Date">ago/2026 a hoje</span></li>
+            <li><strong data-i18n="jobs.j2Role">Analista de Desenvolvimento de Sistemas Sênior</strong><span data-i18n="jobs.j2Date">ago/2024 a ago/2026</span></li>
+          </ul>
         </li>
-        <li data-from="2024-08" data-to="2026-08">
-          <div class="career-job">
-            <h3>PicPay</h3>
-            <p data-i18n="jobs.j2Role">Analista de Desenvolvimento de Sistemas Sênior</p>
-          </div>
-          <div class="career-time">
-            <span class="career-bar"></span>
-            <span class="career-date" data-i18n="jobs.j2Date">ago/2024 a ago/2026</span>
-          </div>
+        <li>
+          <h3>NAPP</h3>
+          <ul>
+            <li><strong data-i18n="jobs.j3Role">Líder Técnico</strong><span data-i18n="jobs.j3Date">nov/2022 a ago/2024</span></li>
+            <li><strong data-i18n="jobs.j4Role">Engenheiro de Software Sênior</strong><span data-i18n="jobs.j4Date">abr/2022 a nov/2022</span></li>
+          </ul>
         </li>
-        <li data-from="2022-11" data-to="2024-08">
-          <div class="career-job">
-            <h3>NAPP</h3>
-            <p data-i18n="jobs.j3Role">Líder Técnico</p>
-          </div>
-          <div class="career-time">
-            <span class="career-bar"></span>
-            <span class="career-date" data-i18n="jobs.j3Date">nov/2022 a ago/2024</span>
-          </div>
+        <li>
+          <h3>Getnet Brasil</h3>
+          <ul>
+            <li><strong data-i18n="jobs.j5Role">Analista Desenvolvedor Sênior</strong><span data-i18n="jobs.j5Date">jul/2021 a abr/2022</span></li>
+          </ul>
         </li>
-        <li data-from="2022-04" data-to="2022-11">
-          <div class="career-job">
-            <h3>NAPP</h3>
-            <p data-i18n="jobs.j4Role">Engenheiro de Software Sênior</p>
-          </div>
-          <div class="career-time">
-            <span class="career-bar"></span>
-            <span class="career-date" data-i18n="jobs.j4Date">abr/2022 a nov/2022</span>
-          </div>
-        </li>
-        <li data-from="2021-07" data-to="2022-04">
-          <div class="career-job">
-            <h3>Getnet Brasil</h3>
-            <p data-i18n="jobs.j5Role">Analista Desenvolvedor Sênior</p>
-          </div>
-          <div class="career-time">
-            <span class="career-bar"></span>
-            <span class="career-date" data-i18n="jobs.j5Date">jul/2021 a abr/2022</span>
-          </div>
-        </li>
-        <li data-from="2015-08" data-to="2021-07">
-          <div class="career-job">
-            <h3>DOit SA</h3>
-            <p data-i18n="jobs.j6Role">Java Developer</p>
-          </div>
-          <div class="career-time">
-            <span class="career-bar"></span>
-            <span class="career-date" data-i18n="jobs.j6Date">ago/2015 a jul/2021</span>
-          </div>
+        <li>
+          <h3>DOit SA</h3>
+          <ul>
+            <li><strong data-i18n="jobs.j6Role">Java Developer</strong><span data-i18n="jobs.j6Date">ago/2015 a jul/2021</span></li>
+          </ul>
         </li>
       </ol>
-      <div class="career-axis" aria-hidden="true"></div>
       <div class="edu">
         <h3 data-i18n="carreira.eduTitle">Formação</h3>
         <ul>
@@ -153,24 +133,31 @@
         <p data-i18n="projetos.lead">Corro em simuladores desde 2018, e meus projetos pessoais giram em torno do automobilismo virtual.</p>
       </div>
 
-      <article class="project">
+      <article class="project" id="race-hub">
         <div class="project-text">
           <h3>Race Hub</h3>
-          <p data-i18n="projetos.hubDesc">Sistema completo para gerenciar e exibir resultados de corridas virtuais, com dados de pilotos, campeonatos e estatísticas detalhadas.</p>
+          <p data-i18n="projetos.hubDesc">Reúne os resultados de uma liga virtual em um só lugar: pilotos, campeonatos, corridas e estatísticas.</p>
           <p class="project-tags">Go, REST API, backend</p>
-          <a href="https://f1bc.racehub.com" target="_blank" rel="noopener" class="btn" data-i18n="projetos.visitSite">Visitar site</a>
+          <a href="https://f1bc.racehub.com" target="_blank" rel="noopener" class="btn" data-i18n="projetos.hubBtn">Ver o Race Hub da F1BC</a>
         </div>
-        <ul class="visual visual-hub">
-          <li data-i18n="projetos.hub1">Pilotos</li><li data-i18n="projetos.hub2">Campeonatos</li><li data-i18n="projetos.hub3">Resultados</li><li data-i18n="projetos.hub4">Estatísticas</li>
-        </ul>
+        <figure class="visual visual-hub">
+          <div class="sheet">
+            <div class="sheet-head"><span data-i18n="projetos.hubOut">Classificação do campeonato</span><span data-i18n="projetos.points">pontos</span></div>
+            <ol><li style="--w:100%"><b>1</b><span><span data-i18n="projetos.resDriver">Piloto</span> A</span><span>184</span></li><li style="--w:93%"><b>2</b><span><span data-i18n="projetos.resDriver">Piloto</span> B</span><span>171</span></li><li style="--w:76%"><b>3</b><span><span data-i18n="projetos.resDriver">Piloto</span> C</span><span>139</span></li><li style="--w:61%"><b>4</b><span><span data-i18n="projetos.resDriver">Piloto</span> D</span><span>112</span></li></ol>
+          </div>
+          <figcaption data-i18n="projetos.resNote">Exemplo ilustrativo</figcaption>
+        </figure>
       </article>
 
-      <article class="project">
+      <article class="project" id="race-results">
         <div class="project-text">
           <h3>Race Results</h3>
-          <p data-i18n="projetos.resDesc">Ferramenta desktop que transforma os logs dos simuladores em resultados formatados. Suporta iRacing, Assetto Corsa, Automobilista, rFactor e outros. O código está no GitHub, com 37 releases publicadas.</p>
+          <p data-i18n="projetos.resDesc">Depois da corrida, o simulador gera um arquivo difícil de ler. Este programa transforma esse arquivo em uma tabela de resultados. Funciona com iRacing, Assetto Corsa, Automobilista, rFactor e outros, e já teve 37 versões publicadas.</p>
           <p class="project-tags">Java, desktop</p>
-          <a href="https://github.com/rodrigodesousa03/race-results" target="_blank" rel="noopener" class="btn" data-i18n="projetos.viewGithub">Ver código no GitHub</a>
+          <div class="project-actions">
+            <a href="https://github.com/rodrigodesousa03/race-results" target="_blank" rel="noopener" class="btn" data-i18n="projetos.viewGithub">Ver código no GitHub</a>
+            <a href="https://github.com/rodrigodesousa03/race-results/releases" target="_blank" rel="noopener" data-i18n="projetos.releases">Ver versões publicadas</a>
+          </div>
         </div>
         <figure class="visual visual-results">
           <div class="log">
@@ -187,10 +174,10 @@ Name=C  Laps=15  Time=1475.859</pre>
         </figure>
       </article>
 
-      <article class="project">
+      <article class="project" id="grip-racing">
         <div class="project-text">
           <h3>Grip Racing</h3>
-          <p data-i18n="projetos.gripDesc">Site oficial da equipe de automobilismo virtual pela qual corro, no ar com toda a história dela desde 2008.</p>
+          <p data-i18n="projetos.gripDesc">Site oficial da equipe de automobilismo virtual pela qual corro, com a história dela desde 2008.</p>
           <p class="project-tags">HTML, CSS, JavaScript</p>
           <a href="https://gripracing.com.br/" target="_blank" rel="noopener" class="btn" data-i18n="projetos.visitSite">Visitar site</a>
         </div>
@@ -208,7 +195,7 @@ Name=C  Laps=15  Time=1475.859</pre>
       <div class="stack-main">
         <h2 data-i18n="stack.title">Stack</h2>
         <p class="stack-langs">Go, Java</p>
-        <p data-i18n="stack.mainDesc">Go e Java com Spring Boot, em APIs REST e microserviços.</p>
+        <p data-i18n="stack.mainDesc">Java com Spring Boot, e Go, em APIs REST e microsserviços.</p>
       </div>
       <div class="stack-grid">
         <div>
@@ -239,28 +226,39 @@ Name=C  Laps=15  Time=1475.859</pre>
   <section class="section section-orange" id="parceria">
     <div class="container">
       <div class="intro">
-        <h2 data-i18n="parceria.title">Quer construir algo comigo?</h2>
-        <p data-i18n="parceria.lead">Estou aberto a novos projetos, desafios técnicos e colaborações. Escolha o assunto e o e-mail já abre com o título preenchido.</p>
+        <h2 data-i18n="parceria.title">Vamos conversar sobre o seu projeto?</h2>
+        <p data-i18n="parceria.lead">Tem um projeto, um problema para resolver ou uma ideia? Escolha o assunto e me conte em poucas linhas.</p>
+      </div>
+      <div class="proof">
+        <h3 data-i18n="parceria.proof">O que já fiz nessa linha</h3>
+        <ul>
+          <li><a href="#race-hub">Race Hub</a><p data-i18n="parceria.proof1">Site com pilotos, campeonatos, resultados e estatísticas de uma liga.</p></li>
+          <li><a href="#race-results">Race Results</a><p data-i18n="parceria.proof2">Programa que lê o arquivo do simulador e monta o resultado da corrida.</p></li>
+          <li><a href="#grip-racing">Grip Racing</a><p data-i18n="parceria.proof3">Site da minha equipe, com a história dela desde 2008.</p></li>
+        </ul>
       </div>
       <ul class="subjects">
-          <li><a data-subject="parceria.p1" href="mailto:rdsousa91@gmail.com">
-            <strong data-i18n="parceria.p1">Tirar um projeto do papel</strong>
-            <span data-i18n="parceria.p1sub">Um sistema, uma API ou um site</span>
+          <li><a data-subject="parceria.p1subject" data-body="parceria.body" href="mailto:rdsousa91@gmail.com">
+            <strong data-i18n="parceria.p1">Um sistema ou site para minha liga ou equipe</strong>
+            <span data-i18n="parceria.p1sub">Resultados, campeonatos, estatísticas, história da equipe</span>
           </a></li>
-          <li><a data-subject="parceria.p2" href="mailto:rdsousa91@gmail.com">
-            <strong data-i18n="parceria.p2">Resolver um desafio técnico</strong>
-            <span data-i18n="parceria.p2sub">Arquitetura, desempenho, integração</span>
+          <li><a data-subject="parceria.p2subject" data-body="parceria.body" href="mailto:rdsousa91@gmail.com">
+            <strong data-i18n="parceria.p2">Um sistema ou site para outra ideia</strong>
+            <span data-i18n="parceria.p2sub">Do zero ou a partir de algo que já existe</span>
           </a></li>
-          <li><a data-subject="parceria.p3" href="mailto:rdsousa91@gmail.com">
-            <strong data-i18n="parceria.p3">Algo no automobilismo virtual</strong>
-            <span data-i18n="parceria.p3sub">Para ligas, equipes e campeonatos</span>
+          <li><a data-subject="parceria.p3subject" data-body="parceria.body" href="mailto:rdsousa91@gmail.com">
+            <strong data-i18n="parceria.p3">Ajuda com um problema técnico</strong>
+            <span data-i18n="parceria.p3sub">Sistema lento, integração entre sistemas, decisões de arquitetura</span>
           </a></li>
       </ul>
       <div class="contact" id="contato">
-        <p data-i18n="parceria.or">Ou me encontre por aqui</p>
+        <p data-i18n="parceria.or">Se o seu e-mail não abrir, use o endereço:</p>
         <a href="mailto:rdsousa91@gmail.com">rdsousa91@gmail.com</a>
+        <button type="button" class="btn" id="copyEmail" data-i18n="parceria.copy">Copiar e-mail</button>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rdsousa91@gmail.com" target="_blank" rel="noopener" data-i18n="parceria.gmail">Abrir no Gmail</a>
         <a href="https://www.linkedin.com/in/rodrigodesousa03" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://github.com/rodrigodesousa03" target="_blank" rel="noopener">GitHub</a>
+        <span class="visually-hidden" role="status" id="copyStatus"></span>
       </div>
     </div>
   </section>
@@ -275,10 +273,12 @@ Name=C  Laps=15  Time=1475.859</pre>
       <dl>
         <div><dt id="homeRaces">336</dt><dd data-i18n="piloto.races">corridas</dd></div>
         <div><dt id="homeWins">35</dt><dd data-i18n="piloto.wins">vitórias</dd></div>
-        <div><dt id="homeTitles">12</dt><dd data-i18n="piloto.titles">títulos</dd></div>
+        <div><dt id="homeTitles">5</dt><dd data-i18n="piloto.titles">títulos de piloto</dd></div>
+        <div><dt id="homeTeamTitles">7</dt><dd data-i18n="piloto.teamTitles">títulos de construtores</dd></div>
       </dl>
     </div>
   </section>
+  </main>
 
   <div id="footer-placeholder"></div>
 

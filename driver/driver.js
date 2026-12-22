@@ -9,6 +9,13 @@
 // ---------------------------------------------
 const driverI18n = {
   pt: {
+    meta: { title: 'Piloto | Rodrigo de Sousa' },
+    footer: { place: 'Barueri, São Paulo, Brasil' },
+    cta: {
+      title: 'Organiza uma liga ou equipe?',
+      text: 'Também crio sistemas e sites para o automobilismo virtual. Vamos conversar.',
+      btn: 'Falar comigo'
+    },
     nav: {
       career: 'Carreira', projects: 'Projetos', partner: 'Parcerias', driver: 'Piloto', cv: 'Currículo'
     },
@@ -23,7 +30,7 @@ const driverI18n = {
       fastlaps: 'Fast Laps', hattricks: 'Hat-tricks', chelems: 'Chelems', titles: 'Títulos'
     },
     chart: {
-      title: 'Performance por Ano',
+      title: 'Performance por Ano', table: 'Ver dados em tabela', year: 'Ano',
       dsRaces: 'Corridas', dsPodiums: 'Pódios', dsWins: 'Vitórias', dsPoles: 'Poles'
     },
     tabs: {
@@ -31,14 +38,15 @@ const driverI18n = {
       years: 'Histórico por Ano',
       leagues: 'Campeonatos por Liga',
       circuits: 'Histórico de Circuitos',
-      milestones: 'Primeiros Marcos',
       loading: 'Carregando...',
       noData: 'Nenhum dado disponível',
+      error: 'Não foi possível carregar os dados. Tente recarregar a página.',
+      showAll: 'Mostrar todos os circuitos',
       seasonSingular: 'temporada', seasonPlural: 'temporadas',
       raceSingular: 'corrida', racePlural: 'corridas',
       championshipSingular: 'campeonato', championshipPlural: 'campeonatos'
     },
-    circuitsTab: { top3Title: 'Top 3 por Circuito' },
+    circuitsTab: { top3Title: 'Top 3 por Circuito', dnf: 'Abandonos' },
     sidebar: {
       advancedTitle: 'Estatísticas Avançadas',
       podiumRate: 'Taxa de Pódios',
@@ -93,11 +101,17 @@ const driverI18n = {
       titlesModalTitle: 'Títulos',
       badgeDriver: 'Piloto',
       badgeConstructor: 'Construtores',
-      track: 'Pista', league: 'Liga', category: 'Categoria', season: 'Temporada', year: 'Ano',
-      date: 'Data', time: 'Hora', start: 'Largada', finish: 'Chegada'
+      start: 'Largada', finish: 'Chegada', at: 'às'
     }
   },
   en: {
+    meta: { title: 'Driver | Rodrigo de Sousa' },
+    footer: { place: 'Barueri, São Paulo, Brazil' },
+    cta: {
+      title: 'Do you run a league or a team?',
+      text: 'I also build systems and websites for virtual racing. Let us talk.',
+      btn: 'Get in touch'
+    },
     nav: {
       career: 'Career', projects: 'Projects', partner: 'Work together', driver: 'Driver', cv: 'Résumé'
     },
@@ -112,7 +126,7 @@ const driverI18n = {
       fastlaps: 'Fast Laps', hattricks: 'Hat-tricks', chelems: 'Grand Chelems', titles: 'Titles'
     },
     chart: {
-      title: 'Performance by Year',
+      title: 'Performance by Year', table: 'View data as a table', year: 'Year',
       dsRaces: 'Races', dsPodiums: 'Podiums', dsWins: 'Wins', dsPoles: 'Poles'
     },
     tabs: {
@@ -120,14 +134,15 @@ const driverI18n = {
       years: 'History by Year',
       leagues: 'Championships by League',
       circuits: 'Circuit History',
-      milestones: 'First Milestones',
       loading: 'Loading...',
       noData: 'No data available',
+      error: 'The data could not be loaded. Try reloading the page.',
+      showAll: 'Show all circuits',
       seasonSingular: 'season', seasonPlural: 'seasons',
       raceSingular: 'race', racePlural: 'races',
       championshipSingular: 'championship', championshipPlural: 'championships'
     },
-    circuitsTab: { top3Title: 'Top 3 by Circuit' },
+    circuitsTab: { top3Title: 'Top 3 by Circuit', dnf: 'Retirements' },
     sidebar: {
       advancedTitle: 'Advanced Stats',
       podiumRate: 'Podium Rate',
@@ -182,14 +197,12 @@ const driverI18n = {
       titlesModalTitle: 'Titles',
       badgeDriver: 'Driver',
       badgeConstructor: 'Constructors',
-      track: 'Track', league: 'League', category: 'Category', season: 'Season', year: 'Year',
-      date: 'Date', time: 'Time', start: 'Start', finish: 'Finish'
+      start: 'Start', finish: 'Finish', at: 'at'
     }
   }
 };
 
-let currentLang = localStorage.getItem('lang') || 'pt';
-let t = driverI18n[currentLang];
+let t = driverI18n[SiteLang.get()];
 
 function getKey(obj, path) {
   return path.split('.').reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : null), obj);
@@ -281,7 +294,6 @@ let milestones = [];
 let yearlyChartInstance = null;
 
 let currentModalRaces = [];
-let currentStatType = null;
 let statModalSortDesc = true;
 
 // ---------------------------------------------
@@ -316,7 +328,7 @@ function posClassFor(row) {
 // POPOVERS — explicação/detalhe ao passar o mouse (ou tocar, no mobile)
 // ---------------------------------------------
 function popoverHtml(title, bodyHtml) {
-  return `<div class="driver-popover" role="tooltip">
+  return `<div class="driver-popover">
     <div class="driver-popover-title">${esc(title)}</div>
     ${bodyHtml}
   </div>`;
@@ -343,11 +355,12 @@ function popoverTextListHtml(items) {
 // Item de sidebar (label + valor) com popover opcional. `popover` já vem
 // pronto (via popoverHtml) ou null/undefined pra um item sem explicação.
 function statItemHtml(label, value, popover) {
-  const hasPopover = !!popover;
-  return `<div class="driver-highlight-item${hasPopover ? ' driver-has-popover' : ''}"${hasPopover ? ' tabindex="0"' : ''}>
-    <span class="driver-highlight-label">${esc(label)}</span>
-    <span class="driver-highlight-value">${esc(String(value))}</span>
-    ${popover || ''}
+  const inner = `<span class="driver-highlight-label">${esc(label)}</span>
+    <span class="driver-highlight-value">${esc(String(value))}</span>`;
+  if (!popover) return `<div class="driver-highlight-item">${inner}</div>`;
+  return `<div class="driver-has-popover">
+    <button type="button" class="driver-highlight-item" aria-expanded="false">${inner}</button>
+    ${popover}
   </div>`;
 }
 
@@ -411,11 +424,11 @@ function renderHero() {
 }
 
 function medalHtml(iconHtml, count, label, statType) {
-  return `<div class="driver-medal" data-stat="${statType}" role="button" tabindex="0">
+  return `<button type="button" class="driver-medal" data-stat="${statType}">
     ${iconHtml}
     <span class="driver-medal-count">${count}</span>
     <span class="driver-medal-label">${esc(label)}</span>
-  </div>`;
+  </button>`;
 }
 
 // ---------------------------------------------
@@ -476,9 +489,9 @@ function renderSidebarAdvanced() {
     statItemHtml(t.sidebar.top10Rate, a.taxaTop10,
       popoverHtml(t.sidebar.top10Rate, popoverTextListHtml([`Top 10 ${t.popover.of} ${a.corridas}: ${a.top10}`]))),
     statItemHtml(t.sidebar.racesPerPodium, a.etapasPorPodio,
-      popoverHtml(t.sidebar.racesPerPodium, popoverTextListHtml([`${a.corridas} ${pl(a.corridas, t.tabs.raceSingular, t.tabs.racePlural)} ${t.popover.of} ${a.podios}`]))),
+      popoverHtml(t.sidebar.racesPerPodium, popoverTextListHtml([`${a.corridas} ${pl(a.corridas, t.tabs.raceSingular, t.tabs.racePlural)}`, `${a.podios} ${t.statsBar.podiums.toLowerCase()}`]))),
     statItemHtml(t.sidebar.racesPerWin, a.etapasPorVitoria,
-      popoverHtml(t.sidebar.racesPerWin, popoverTextListHtml([`${a.corridas} ${pl(a.corridas, t.tabs.raceSingular, t.tabs.racePlural)} ${t.popover.of} ${a.vitorias}`]))),
+      popoverHtml(t.sidebar.racesPerWin, popoverTextListHtml([`${a.corridas} ${pl(a.corridas, t.tabs.raceSingular, t.tabs.racePlural)}`, `${a.vitorias} ${t.statsBar.wins.toLowerCase()}`]))),
     statItemHtml(t.sidebar.dnfRate, a.taxaAbandono,
       popoverHtml(t.sidebar.dnfRate, popoverTextListHtml([`DNF: ${a.abandonos} ${t.popover.of} ${a.corridas}`])))
   ];
@@ -603,9 +616,27 @@ if (filterClearBtnEl) {
 // ---------------------------------------------
 // RENDER — CHART
 // ---------------------------------------------
+function renderChartTable() {
+  const cols = [
+    [t.chart.dsRaces, 'corridas'], [t.chart.dsPodiums, 'podios'],
+    [t.chart.dsWins, 'vitorias'], [t.chart.dsPoles, 'poles']
+  ];
+  document.getElementById('chartTable').innerHTML = `
+    <thead><tr><th scope="col">${esc(t.chart.year)}</th>${cols.map(c => `<th scope="col">${esc(c[0])}</th>`).join('')}</tr></thead>
+    <tbody>${byAno.map(a => `<tr><th scope="row">${esc(a.ano)}</th>${cols.map(c => `<td>${a.stats[c[1]]}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
 function renderChart() {
   const canvas = document.getElementById('yearlyChart');
-  if (!canvas || typeof Chart === 'undefined') return;
+  if (!canvas) return;
+  renderChartTable();
+  // Sem a biblioteca do gráfico, a tabela fica aberta no lugar dele
+  if (typeof Chart === 'undefined') {
+    canvas.parentElement.hidden = true;
+    document.getElementById('chartData').open = true;
+    return;
+  }
+  canvas.setAttribute('aria-label', `${t.chart.title}: ${t.chart.dsRaces}, ${t.chart.dsPodiums}, ${t.chart.dsWins}, ${t.chart.dsPoles}`);
   if (yearlyChartInstance) { yearlyChartInstance.destroy(); yearlyChartInstance = null; }
 
   const labels = byAno.map(a => a.ano);
@@ -619,9 +650,9 @@ function renderChart() {
     data: {
       labels,
       datasets: [
-        { label: t.chart.dsRaces, data: byAno.map(a => a.stats.corridas), backgroundColor: '#c9c9c9' },
-        { label: t.chart.dsPodiums, data: byAno.map(a => a.stats.podios), backgroundColor: '#808080' },
-        { label: t.chart.dsWins, data: byAno.map(a => a.stats.vitorias), backgroundColor: cssVar('--orange') },
+        { label: t.chart.dsRaces, data: byAno.map(a => a.stats.corridas), backgroundColor: '#8c8c8c' },
+        { label: t.chart.dsPodiums, data: byAno.map(a => a.stats.podios), backgroundColor: '#555555' },
+        { label: t.chart.dsWins, data: byAno.map(a => a.stats.vitorias), backgroundColor: cssVar('--orange'), borderColor: ink, borderWidth: 1 },
         { label: t.chart.dsPoles, data: byAno.map(a => a.stats.poles), backgroundColor: ink }
       ]
     },
@@ -659,17 +690,17 @@ function renderTimeline() {
     const key = MILESTONE_KEY_MAP[m.label];
     const label = key ? t.milestones[key] : m.label;
     return `
-      <div class="driver-timeline-marker" data-row-idx="${idx}" tabindex="0">
+      <li><button type="button" class="driver-timeline-marker" data-row-idx="${idx}">
         <span class="driver-timeline-dot">${milestoneIcon(m)}</span>
-        <div>
-          <div class="driver-timeline-date">${esc(m.race['Data'])}</div>
-          <div class="driver-timeline-label">${esc(label)}</div>
-          <div class="driver-timeline-track-name">${esc(m.race['Pista'])}</div>
-        </div>
-      </div>`;
+        <span>
+          <span class="driver-timeline-date">${esc(m.race['Data'])}</span>
+          <span class="driver-timeline-label">${esc(label)}</span>
+          <span class="driver-timeline-track-name">${esc(m.race['Pista'])}</span>
+        </span>
+      </button></li>`;
   }).join('');
 
-  container.innerHTML = `<div class="driver-timeline-track">${markersHtml}</div>`;
+  container.innerHTML = `<ol class="driver-timeline-track">${markersHtml}</ol>`;
 }
 
 // ---------------------------------------------
@@ -691,33 +722,33 @@ function titleBadgesFor(s) {
 function accItemHtml({ name, meta, miniStats, bodyHtml, nested }) {
   return `
     <div class="driver-acc-item${nested ? ' nested' : ''}">
-      <div class="driver-acc-header" data-acc-toggle>
-        <div class="driver-acc-header-left">
+      <button type="button" class="driver-acc-header" data-acc-toggle aria-expanded="false">
+        <span class="driver-acc-header-left">
           <span class="driver-acc-name">${name}</span>
           <span class="driver-acc-meta">${meta}</span>
-        </div>
-        <div class="driver-acc-mini-stats">${miniStats}</div>
+        </span>
+        <span class="driver-acc-mini-stats">${miniStats}</span>
         <span class="driver-acc-toggle-icon"></span>
-      </div>
+      </button>
       <div class="driver-acc-body"><div class="driver-acc-body-inner">${bodyHtml}</div></div>
     </div>`;
 }
 
 function raceItemHtml(row) {
-  const idx = etapas.indexOf(row);
-  const pos = DriverData.formatPosition(row);
-  const posClass = posClassFor(row);
-  const badges = withIcons(DriverData.badgesForRace(row));
+  return raceButtonHtml(row, `data-row-idx="${etapas.indexOf(row)}"`, '');
+}
+
+function raceButtonHtml(row, attr, extraMeta) {
   const categoria = row['Categoria'] ? ` • ${esc(row['Categoria'])}` : '';
   return `
-    <div class="driver-race-item" data-row-idx="${idx}">
-      <span class="driver-race-pos ${posClass}">${esc(pos)}</span>
-      <div class="driver-race-main">
-        <div class="driver-race-track">${esc(row['Pista'])}</div>
-        <div class="driver-race-meta">${esc(row['Liga'])}${categoria} • ${esc(row['Temporada'])}</div>
-      </div>
-      <span class="driver-race-badges">${badges}</span>
-    </div>`;
+    <button type="button" class="driver-race-item" ${attr}>
+      <span class="driver-race-pos ${posClassFor(row)}">${esc(DriverData.formatPosition(row))}</span>
+      <span class="driver-race-main">
+        <span class="driver-race-track">${esc(row['Pista'])}</span>
+        <span class="driver-race-meta">${esc(row['Liga'])}${categoria} • ${esc(row['Temporada'])}${extraMeta}</span>
+      </span>
+      <span class="driver-race-badges">${withIcons(DriverData.badgesForRace(row))}</span>
+    </button>`;
 }
 
 function racesListHtml(rows) {
@@ -787,6 +818,15 @@ function renderLigasTab() {
 // ---------------------------------------------
 // RENDER — TAB: HISTÓRICO DE CIRCUITOS
 // ---------------------------------------------
+const CIRCUITS_SHOWN = 10;
+
+// Rótulos fixos em português vindos da camada de dados
+const TOP3_LABELS = {
+  'Corridas': () => t.statsBar.races, 'Pódios': () => t.statsBar.podiums, 'Vitórias': () => t.statsBar.wins,
+  'Poles': () => t.statsBar.poles, 'Fast Laps': () => t.statsBar.fastlaps, 'Hattricks': () => t.statsBar.hattricks,
+  'Abandonos': () => t.circuitsTab.dnf
+};
+
 function renderCircuitosTab() {
   const container = document.getElementById('tabCircuitos');
   if (!container) return;
@@ -794,13 +834,13 @@ function renderCircuitosTab() {
 
   const top3Html = (top3Circuitos || []).map(cat => `
     <div class="driver-top3-card">
-      <div class="driver-top3-label">${esc(cat.label)}</div>
+      <div class="driver-top3-label">${esc(TOP3_LABELS[cat.label] ? TOP3_LABELS[cat.label]() : cat.label)}</div>
       <ul class="driver-top3-list">
         ${cat.circuitos.map((c, i) => `<li><strong>${i + 1}</strong> ${esc(c.pista)} <span class="driver-top3-value">${esc(String(c.valor))}</span></li>`).join('')}
       </ul>
     </div>`).join('');
 
-  const listHtml = byCircuito.map(circ => {
+  const itemsHtml = byCircuito.map(circ => {
     const s = circ.stats;
     return accItemHtml({
       name: esc(circ.pista),
@@ -809,7 +849,11 @@ function renderCircuitosTab() {
       bodyHtml: racesListHtml(circ.rows),
       nested: false
     });
-  }).join('');
+  });
+  const rest = itemsHtml.slice(CIRCUITS_SHOWN);
+  const listHtml = itemsHtml.slice(0, CIRCUITS_SHOWN).join('') + (rest.length
+    ? `<button type="button" class="btn driver-show-all" id="showAllCircuits">${esc(t.tabs.showAll)} (${itemsHtml.length})</button><div hidden>${rest.join('')}</div>`
+    : '');
 
   container.innerHTML = `
     ${top3Html ? `<div class="driver-top3-title">${esc(t.circuitsTab.top3Title)}</div><div class="driver-top3-grid">${top3Html}</div>` : ''}
@@ -817,89 +861,62 @@ function renderCircuitosTab() {
 }
 
 // ---------------------------------------------
-// RENDER — TAB: PRIMEIROS MARCOS
-// ---------------------------------------------
-function renderMarcosTab() {
-  const container = document.getElementById('tabMarcos');
-  if (!container) return;
-  if (!milestones.length) { container.innerHTML = `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`; return; }
-
-  const html = milestones.map(m => {
-    const idx = etapas.indexOf(m.race);
-    const key = MILESTONE_KEY_MAP[m.label];
-    const label = key ? t.milestones[key] : m.label;
-    const pos = DriverData.formatPosition(m.race);
-    const categoria = m.race['Categoria'] ? ` • ${esc(m.race['Categoria'])}` : '';
-    return `
-      <div class="driver-marco-item" data-row-idx="${idx}">
-        <span class="driver-marco-icon">${milestoneIcon(m)}</span>
-        <div>
-          <div class="driver-marco-title">${esc(label)}</div>
-          <div class="driver-marco-track">${esc(m.race['Pista'])} <span class="driver-marco-meta" style="display:inline;">${esc(pos)}</span></div>
-          <div class="driver-marco-meta">${esc(m.race['Liga'])}${categoria} • ${esc(m.race['Temporada'])} • ${esc(m.race['Ano'])}</div>
-        </div>
-      </div>`;
-  }).join('');
-
-  container.innerHTML = `<div class="driver-marcos-grid">${html}</div>`;
-}
-
-// ---------------------------------------------
 // MODALS — STAT DETAIL
 // ---------------------------------------------
 function statModalItemHtml(row, idx) {
-  const pos = DriverData.formatPosition(row);
-  const posClass = posClassFor(row);
-  const badges = withIcons(DriverData.badgesForRace(row));
-  const categoria = row['Categoria'] ? ` • ${esc(row['Categoria'])}` : '';
-  return `
-    <div class="driver-modal-list-item driver-race-item" data-modal-idx="${idx}">
-      <span class="driver-race-pos ${posClass}">${esc(pos)}</span>
-      <div class="driver-race-main">
-        <div class="driver-race-track">${esc(row['Pista'])}</div>
-        <div class="driver-race-meta">${esc(row['Liga'])}${categoria} • ${esc(row['Temporada'])} • ${esc(row['Ano'])}</div>
-      </div>
-      <span class="driver-race-badges">${badges}</span>
-    </div>`;
+  return raceButtonHtml(row, `data-modal-idx="${idx}"`, ` • ${esc(row['Ano'])}`);
 }
 
+// Todas as janelas usam <dialog>: o navegador cuida do foco, do Esc e de
+// bloquear o fundo. Uma corrida aberta a partir de uma lista fica por cima dela.
+function openDialog(titleHtml, bodyHtml, extraClass) {
+  const opener = document.activeElement;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'driver-modal-overlay';
+  dialog.setAttribute('aria-labelledby', 'modalTitle' + (++dialogCount));
+  dialog.innerHTML = `
+    <div class="driver-modal ${extraClass || ''}">
+      <button class="driver-modal-close" type="button" aria-label="${esc(t.modal.close)}">✕</button>
+      <h2 class="driver-modal-title" id="modalTitle${dialogCount}">${titleHtml}</h2>
+      ${bodyHtml}
+    </div>`;
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    if (!document.querySelector('dialog[open]')) document.body.style.overflow = '';
+    if (opener && opener.isConnected) opener.focus();
+  });
+  document.body.appendChild(dialog);
+  document.body.style.overflow = 'hidden';
+  dialog.showModal();
+  return dialog;
+}
+
+let dialogCount = 0;
+
 function openStatModal(statType) {
-  currentStatType = statType;
-  const sorted = DriverData.sortByDateAsc(DriverData.filterByStatType(getFilteredEtapas(), statType));
-  if (statModalSortDesc) sorted.reverse();
-  currentModalRaces = sorted;
-  renderStatModal();
+  statModalSortDesc = true;
+  currentModalRaces = DriverData.sortByDateAsc(DriverData.filterByStatType(getFilteredEtapas(), statType)).reverse();
+  const iconHtml = ICON_PATHS[statType] ? icon(statType) : '';
+  openDialog(`${iconHtml} ${esc(t.statsBar[statType] || '')} (${currentModalRaces.length})`, `
+    <div class="driver-modal-sort-container">
+      <button class="driver-modal-sort-btn" type="button" id="statModalSortBtn"></button>
+    </div>
+    <div class="driver-modal-list" id="statModalList"></div>`);
+  renderStatList();
 }
 
 function toggleStatSort() {
   statModalSortDesc = !statModalSortDesc;
   currentModalRaces = [...currentModalRaces].reverse();
-  renderStatModal();
+  renderStatList();
 }
 
-function renderStatModal() {
-  const iconHtml = ICON_PATHS[currentStatType] ? icon(currentStatType) : '';
-  const title = t.statsBar[currentStatType] || '';
-  const sortLabel = statModalSortDesc ? t.modal.sortOldest : t.modal.sortNewest;
-  const sortIcon = statModalSortDesc ? '↓' : '↑';
-  const html = `
-    <div class="driver-modal-overlay" id="statModalOverlay">
-      <div class="driver-modal">
-        <button class="driver-modal-close" type="button" aria-label="${esc(t.modal.close)}">✕</button>
-        <h2 class="driver-modal-title">${iconHtml} ${esc(title)} (${currentModalRaces.length})</h2>
-        <div class="driver-modal-sort-container">
-          <button class="driver-modal-sort-btn" type="button" id="statModalSortBtn">
-            <span>${sortIcon}</span><span>${esc(sortLabel)}</span>
-          </button>
-        </div>
-        <div class="driver-modal-list">
-          ${currentModalRaces.length ? currentModalRaces.map(statModalItemHtml).join('') : `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`}
-        </div>
-      </div>
-    </div>`;
-  closeStatModal();
-  document.body.insertAdjacentHTML('beforeend', html);
-  document.body.style.overflow = 'hidden';
+function renderStatList() {
+  document.getElementById('statModalSortBtn').innerHTML =
+    `<span aria-hidden="true">${statModalSortDesc ? '↓' : '↑'}</span><span>${esc(statModalSortDesc ? t.modal.sortOldest : t.modal.sortNewest)}</span>`;
+  document.getElementById('statModalList').innerHTML = currentModalRaces.length
+    ? currentModalRaces.map(statModalItemHtml).join('')
+    : `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`;
 }
 
 function titleGroupItemHtml(g) {
@@ -908,7 +925,7 @@ function titleGroupItemHtml(g) {
   if (g.construtores) badges.push(`<span>${icon('constructors')} ${esc(t.modal.badgeConstructor)}</span>`);
   const categoria = g.categoria ? esc(g.categoria) : '';
   return `
-    <div class="driver-modal-list-item static driver-race-item">
+    <div class="driver-race-item static">
       <div class="driver-race-main">
         <div class="driver-race-track">${esc(g.liga)} • ${esc(g.temporada)}</div>
         <div class="driver-race-meta">${categoria}</div>
@@ -929,25 +946,14 @@ function openTitlesModal(filterType) {
     iconHtml = icon('constructors');
     title = t.hero.constructorsLabel;
   }
-  const html = `
-    <div class="driver-modal-overlay" id="statModalOverlay">
-      <div class="driver-modal">
-        <button class="driver-modal-close" type="button" aria-label="${esc(t.modal.close)}">✕</button>
-        <h2 class="driver-modal-title">${iconHtml} ${esc(title)} (${groups.length})</h2>
-        <div class="driver-modal-list">
-          ${groups.length ? groups.map(titleGroupItemHtml).join('') : `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`}
-        </div>
-      </div>
-    </div>`;
-  closeStatModal();
-  document.body.insertAdjacentHTML('beforeend', html);
-  document.body.style.overflow = 'hidden';
-}
-
-function closeStatModal() {
-  const el = document.getElementById('statModalOverlay');
-  if (el) el.remove();
-  if (!document.getElementById('raceModalOverlay')) document.body.style.overflow = '';
+  // Um campeonato pode render os dois títulos; o total bate com o cartão da página
+  const total = filterType
+    ? groups.length
+    : groups.reduce((n, g) => n + (g.piloto ? 1 : 0) + (g.construtores ? 1 : 0), 0);
+  openDialog(`${iconHtml} ${esc(title)} (${total})`, `
+    <div class="driver-modal-list">
+      ${groups.length ? groups.map(titleGroupItemHtml).join('') : `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`}
+    </div>`);
 }
 
 // ---------------------------------------------
@@ -1009,28 +1015,13 @@ function openRaceModal(row) {
   if (!row) return;
   const badges = withIcons(DriverData.badgesForRace(row));
   const categoria = row['Categoria'] ? ` • ${esc(row['Categoria'])}` : '';
-  const dataHora = [row['Data'], row['Hora']].filter(Boolean).map(esc).join(' às ');
+  const dataHora = [row['Data'], row['Hora']].filter(Boolean).map(esc).join(` ${t.modal.at} `);
 
-  const html = `
-    <div class="driver-modal-overlay" id="raceModalOverlay">
-      <div class="driver-modal driver-race-modal">
-        <button class="driver-modal-close" type="button" aria-label="${esc(t.modal.close)}">✕</button>
-        <h2 class="driver-modal-title">${esc(row['Pista'])}</h2>
-        <div class="driver-modal-subtitle">${esc(row['Liga'])}${categoria} • ${esc(row['Temporada'])} • ${esc(row['Ano'])}${dataHora ? ' • ' + dataHora : ''}</div>
-        ${raceResultHtml(row)}
-        ${badges ? `<div class="driver-race-modal-badges">${badges}</div>` : ''}
-        ${buildVideoHtml(row['Transmissão'])}
-      </div>
-    </div>`;
-  closeRaceModal();
-  document.body.insertAdjacentHTML('beforeend', html);
-  document.body.style.overflow = 'hidden';
-}
-
-function closeRaceModal() {
-  const el = document.getElementById('raceModalOverlay');
-  if (el) el.remove();
-  if (!document.getElementById('statModalOverlay')) document.body.style.overflow = '';
+  openDialog(esc(row['Pista']), `
+    <div class="driver-modal-subtitle">${esc(row['Liga'])}${categoria} • ${esc(row['Temporada'])} • ${esc(row['Ano'])}${dataHora ? ' • ' + dataHora : ''}</div>
+    ${raceResultHtml(row)}
+    ${badges ? `<div class="driver-race-modal-badges">${badges}</div>` : ''}
+    ${buildVideoHtml(row['Transmissão'])}`, 'driver-race-modal');
 }
 
 // ---------------------------------------------
@@ -1059,7 +1050,6 @@ function renderAll() {
   renderAnosTab();
   renderLigasTab();
   renderCircuitosTab();
-  renderMarcosTab();
   renderSidebarAdvanced();
   renderRecordes();
   renderTeamStart();
@@ -1090,6 +1080,10 @@ async function init() {
     renderAll();
   } catch (err) {
     console.error('Erro ao carregar dados do piloto:', err);
+    document.querySelectorAll('.driver-loading-text').forEach(el => {
+      el.dataset.i18n = 'tabs.error';
+      el.textContent = t.tabs.error;
+    });
   }
 }
 
@@ -1097,12 +1091,12 @@ async function init() {
 // I18N APPLY
 // ---------------------------------------------
 function applyTranslations() {
-  t = driverI18n[currentLang];
+  t = driverI18n[SiteLang.get()];
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const val = getKey(t, el.dataset.i18n);
     if (val !== null) el.textContent = val;
   });
-  document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en';
+  SiteLang.apply();
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
   if (dataLoaded) { renderFilterBar(); renderAll(); }
 }
@@ -1110,31 +1104,12 @@ function applyTranslations() {
 const langToggleBtn = document.getElementById('lang-toggle');
 if (langToggleBtn) {
   langToggleBtn.addEventListener('click', () => {
-    currentLang = currentLang === 'pt' ? 'en' : 'pt';
-    localStorage.setItem('lang', currentLang);
+    SiteLang.toggle();
     applyTranslations();
   });
 }
 
 applyTranslations();
-
-// ---------------------------------------------
-// NAVBAR / HAMBURGER / YEAR (script.js da home não é carregado aqui)
-// ---------------------------------------------
-const hamburger = document.getElementById('hamburger');
-const navLinksEl = document.querySelector('.nav-links');
-if (hamburger && navLinksEl) {
-  hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('open');
-    navLinksEl.classList.toggle('open');
-  });
-  navLinksEl.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => {
-      hamburger.classList.remove('open');
-      navLinksEl.classList.remove('open');
-    });
-  });
-}
 
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -1142,83 +1117,91 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 // ---------------------------------------------
 // TABS
 // ---------------------------------------------
-document.querySelectorAll('.driver-tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.driver-tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.driver-tab-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    const tab = btn.dataset.tab;
-    const panelId = 'tab' + tab.charAt(0).toUpperCase() + tab.slice(1);
-    const panel = document.getElementById(panelId);
-    if (panel) panel.classList.add('active');
+const tabButtons = [...document.querySelectorAll('.driver-tab-btn')];
+
+function selectTab(btn) {
+  tabButtons.forEach(b => {
+    const on = b === btn;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+    document.getElementById(b.getAttribute('aria-controls')).classList.toggle('active', on);
+  });
+}
+
+tabButtons.forEach((btn, i) => {
+  btn.addEventListener('click', () => selectTab(btn));
+  btn.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    const next = tabButtons[(i + step + tabButtons.length) % tabButtons.length];
+    selectTab(next);
+    next.focus();
   });
 });
 
 // ---------------------------------------------
-// EVENT DELEGATION — stat cards, accordions, race items, modais
+// EVENTOS
 // ---------------------------------------------
+function closePopovers(except) {
+  document.querySelectorAll('.driver-has-popover.open').forEach(el => {
+    if (el === except) return;
+    el.classList.remove('open');
+    el.querySelector('button').setAttribute('aria-expanded', 'false');
+  });
+}
+
 document.addEventListener('click', (e) => {
-  // Popovers: clique/toque alterna (hover já funciona sozinho via CSS em telas com mouse).
-  const popoverTrigger = e.target.closest('.driver-has-popover');
-  if (popoverTrigger) {
-    const wasOpen = popoverTrigger.classList.contains('open');
-    document.querySelectorAll('.driver-has-popover.open').forEach(el => el.classList.remove('open'));
-    if (!wasOpen) popoverTrigger.classList.add('open');
+  const popoverBtn = e.target.closest('.driver-has-popover > button');
+  closePopovers(popoverBtn && popoverBtn.parentElement);
+  if (popoverBtn) {
+    const open = popoverBtn.parentElement.classList.toggle('open');
+    popoverBtn.setAttribute('aria-expanded', String(open));
     return;
   }
-  document.querySelectorAll('.driver-has-popover.open').forEach(el => el.classList.remove('open'));
 
   const accHeader = e.target.closest('[data-acc-toggle]');
   if (accHeader) {
-    accHeader.closest('.driver-acc-item').classList.toggle('open');
+    const open = accHeader.closest('.driver-acc-item').classList.toggle('open');
+    accHeader.setAttribute('aria-expanded', String(open));
     return;
   }
 
-  const statCard = e.target.closest('.driver-stat-card[data-stat], .driver-medal[data-stat]');
-  if (statCard) {
-    const stat = statCard.dataset.stat;
-    if (stat === 'titles') openTitlesModal();
-    else if (stat === 'titles-driver' || stat === 'titles-constructor') openTitlesModal(stat);
-    else openStatModal(stat);
+  const stat = e.target.closest('.driver-stat-card[data-stat], .driver-medal[data-stat]');
+  if (stat) {
+    const type = stat.dataset.stat;
+    if (type === 'titles') openTitlesModal();
+    else if (type.startsWith('titles-')) openTitlesModal(type);
+    else openStatModal(type);
     return;
   }
 
-  const sortBtn = e.target.closest('#statModalSortBtn');
-  if (sortBtn) { toggleStatSort(); return; }
+  if (e.target.closest('#statModalSortBtn')) { toggleStatSort(); return; }
 
-  const modalRaceItem = e.target.closest('.driver-modal-list-item[data-modal-idx]');
-  if (modalRaceItem) {
-    const idx = parseInt(modalRaceItem.dataset.modalIdx, 10);
-    const row = currentModalRaces[idx];
-    closeStatModal();
-    openRaceModal(row);
+  const showAll = e.target.closest('#showAllCircuits');
+  if (showAll) {
+    const rest = showAll.nextElementSibling;
+    rest.hidden = false;
+    showAll.remove();
+    rest.querySelector('button').focus();
     return;
   }
 
-  const raceItem = e.target.closest('.driver-race-item[data-row-idx], .driver-marco-item[data-row-idx], .driver-timeline-marker[data-row-idx]');
-  if (raceItem) {
-    const idx = parseInt(raceItem.dataset.rowIdx, 10);
-    openRaceModal(etapas[idx]);
-    return;
-  }
+  const modalRace = e.target.closest('[data-modal-idx]');
+  if (modalRace) { openRaceModal(currentModalRaces[Number(modalRace.dataset.modalIdx)]); return; }
 
-  const closeBtn = e.target.closest('.driver-modal-close');
-  if (closeBtn) { closeStatModal(); closeRaceModal(); return; }
+  const race = e.target.closest('[data-row-idx]');
+  if (race) { openRaceModal(etapas[Number(race.dataset.rowIdx)]); return; }
 
-  if (e.target.classList.contains('driver-modal-overlay')) {
-    closeStatModal();
-    closeRaceModal();
-  }
+  // Fecha pelo X ou clicando fora da janela
+  if (e.target.closest('.driver-modal-close') || e.target.matches('dialog')) e.target.closest('dialog').close();
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeStatModal(); closeRaceModal(); }
-  if (e.key === 'Enter' || e.key === ' ') {
-    const medal = e.target.closest('.driver-medal[data-stat]');
-    if (medal) { e.preventDefault(); openTitlesModal(medal.dataset.stat); return; }
-    const marker = e.target.closest('.driver-timeline-marker[data-row-idx]');
-    if (marker) { e.preventDefault(); openRaceModal(etapas[parseInt(marker.dataset.rowIdx, 10)]); }
-  }
+  if (e.key !== 'Escape') return;
+  const open = document.querySelector('.driver-has-popover.open > button');
+  closePopovers();
+  if (open) open.focus();
 });
 
 // ---------------------------------------------

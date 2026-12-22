@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Currículo | Rodrigo de Sousa</title>
+  <title data-i18n="meta.cv">Rodrigo de Sousa - Currículo - Engenheiro de Software Especialista</title>
   <meta name="description" content="Currículo de Rodrigo de Sousa, engenheiro de software especialista em backend." />
+  <link rel="canonical" href="https://rodrigodesousa.dev/curriculo/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rodrigodesousa.dev/curriculo/" />
+  <meta property="og:title" content="Rodrigo de Sousa - Currículo - Engenheiro de Software Especialista" />
+  <meta property="og:description" content="Currículo de Rodrigo de Sousa, engenheiro de software especialista em backend." />
+  <meta property="og:image" content="https://rodrigodesousa.dev/data/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet" />
@@ -15,15 +22,15 @@
 <body>
   <div id="header-placeholder"></div>
 
-  <main class="cv">
+  <main class="cv" id="conteudo" tabindex="-1">
     <header>
       <div>
         <h1>Rodrigo de Sousa</h1>
         <p class="cv-role" data-i18n="cv.role">Engenheiro de Software Especialista</p>
       </div>
-      <button type="button" class="btn btn-primary" onclick="window.print()" data-i18n="cv.print">Imprimir ou salvar em PDF</button>
+      <a href="Rodrigo-de-Sousa-Curriculo.pdf" download class="btn btn-primary" id="cvDownload" data-i18n="cv.print">Baixar currículo em PDF</a>
       <p class="cv-contact">
-        <span>Barueri, São Paulo</span>
+        <span data-i18n="cv.place">Barueri, São Paulo, Brasil</span>
         <a href="mailto:rdsousa91@gmail.com">rdsousa91@gmail.com</a>
         <a href="https://www.linkedin.com/in/rodrigodesousa03">linkedin.com/in/rodrigodesousa03</a>
         <a href="https://github.com/rodrigodesousa03">github.com/rodrigodesousa03</a>
@@ -32,7 +39,7 @@
 
     <section>
       <h2 data-i18n="cv.summaryTitle">Resumo</h2>
-      <p data-i18n="cv.summary">Engenheiro de software com mais de 10 anos de experiência em backend, especializado em Go, Java, microserviços e APIs de alto desempenho. Forte domínio de mensageria, bancos relacionais e não relacionais e práticas de DevOps e Cloud. Já atuei como líder técnico.</p>
+      <p data-i18n="cv.summary">Engenheiro de software especialista no PicPay, promovido em agosto de 2026, com mais de 10 anos de experiência em backend. Trabalho com Go, Java e Spring Boot em microsserviços e APIs REST, com mensageria (Kafka, SQS, SNS) e bancos relacionais e não relacionais. Fui líder técnico na NAPP de 2022 a 2024.</p>
     </section>
 
     <section>
@@ -72,16 +79,17 @@
         <div><dt data-i18n="stack.data">Dados</dt><dd>PostgreSQL, MySQL, MongoDB</dd></div>
         <div><dt data-i18n="stack.msg">Mensageria</dt><dd>Kafka, SQS, SNS</dd></div>
         <div><dt data-i18n="stack.ops">Entrega e operação</dt><dd>CI/CD, GCP, Dynatrace, Grafana</dd></div>
-        <div><dt data-i18n="stack.other">Também uso</dt><dd>TDD, Python, Maven, Git</dd></div>
+        <div><dt data-i18n="stack.quality">Qualidade</dt><dd>TDD, <span data-i18n="stack.tests">Testes automatizados</span></dd></div>
+        <div><dt data-i18n="stack.other">Também uso</dt><dd>Python, Maven, Git</dd></div>
       </dl>
     </section>
 
     <section>
       <h2 data-i18n="cv.projTitle">Projetos pessoais</h2>
       <ul>
-        <li><div><strong>Race Hub.</strong> <span data-i18n="cv.hub">Sistema de gerenciamento e exibição de resultados de corridas virtuais. Go, REST API.</span></div></li>
-        <li><div><strong>Race Results.</strong> <span data-i18n="cv.res">Ferramenta que transforma logs de simuladores em resultados formatados. Java, 37 releases.</span></div></li>
-        <li><div><strong>Grip Racing.</strong> <span data-i18n="cv.grip">Site oficial da equipe Grip Racing. HTML, CSS e JavaScript.</span></div></li>
+        <li><div><strong>Race Hub.</strong> <span data-i18n="cv.hub">Sistema de gerenciamento e exibição de resultados de corridas virtuais. Go, REST API.</span> <a href="https://f1bc.racehub.com">f1bc.racehub.com</a></div></li>
+        <li><div><strong>Race Results.</strong> <span data-i18n="cv.res">Ferramenta que transforma logs de simuladores em resultados formatados. Java, 37 releases.</span> <a href="https://github.com/rodrigodesousa03/race-results">github.com/rodrigodesousa03/race-results</a></div></li>
+        <li><div><strong>Grip Racing.</strong> <span data-i18n="cv.grip">Site oficial da equipe Grip Racing. HTML, CSS e JavaScript.</span> <a href="https://gripracing.com.br">gripracing.com.br</a></div></li>
       </ul>
     </section>
 

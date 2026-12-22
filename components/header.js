@@ -1,37 +1,93 @@
+// =============================================
+// CABEÇALHO, IDIOMA E MENU — compartilhados por todas as páginas
+// =============================================
+
+// Idioma: ?lang=en no endereço tem prioridade (serve para enviar o link em inglês),
+// depois a última escolha do visitante, depois português.
+window.SiteLang = (function () {
+  function valid(v) { return v === 'pt' || v === 'en' ? v : null; }
+  function read() { try { return valid(localStorage.getItem('lang')); } catch (e) { return null; } }
+  function save(v) { try { localStorage.setItem('lang', v); } catch (e) { /* armazenamento bloqueado */ } }
+
+  var fromUrl = valid(new URLSearchParams(location.search).get('lang'));
+  var current = fromUrl || read() || 'pt';
+  if (fromUrl) save(fromUrl);
+
+  return {
+    get: function () { return current; },
+    toggle: function () {
+      current = current === 'pt' ? 'en' : 'pt';
+      save(current);
+      if (new URLSearchParams(location.search).has('lang')) {
+        var url = new URL(location.href);
+        url.searchParams.set('lang', current);
+        history.replaceState(null, '', url);
+      }
+      return current;
+    },
+    // Partes que não dependem dos textos de cada página
+    apply: function () {
+      var pt = current === 'pt';
+      document.documentElement.lang = pt ? 'pt-BR' : 'en';
+      document.getElementById('lang-toggle').setAttribute('aria-label', pt ? 'PT EN, mudar para inglês' : 'PT EN, switch to Portuguese');
+      document.querySelector('.skip').textContent = pt ? 'Pular para o conteúdo' : 'Skip to content';
+    }
+  };
+})();
+
 (function () {
   var cfg = window.siteConfig || {};
   var basePath = cfg.basePath || '';
-  var page = cfg.page || 'portfolio';
   var active = cfg.active || '';
+  var home = cfg.page === 'portfolio' ? '' : (basePath + 'index.html');
 
   function li(href, key, text, isActive) {
-    return '<li><a href="' + href + '" data-i18n="' + key + '"' + (isActive ? ' class="active"' : '') + '>' + text + '</a></li>';
+    return '<li><a href="' + href + '" data-i18n="' + key + '"' + (isActive ? ' class="active" aria-current="page"' : '') + '>' + text + '</a></li>';
   }
-
-  var home = page === 'portfolio' ? '' : (basePath + 'index.html');
-
-  var logoHtml = '<a href="' + home + '#hero" class="logo">RdS</a>';
-  var linksHtml = [
-    li(home + '#carreira', 'nav.career',   'Carreira'),
-    li(home + '#projetos', 'nav.projects', 'Projetos'),
-    li(home + '#parceria', 'nav.partner',  'Parcerias'),
-    li(basePath + 'driver/index.html', 'nav.driver', 'Piloto', active === 'driver'),
-    li(basePath + 'curriculo/index.html', 'nav.cv', 'Currículo', active === 'cv'),
-  ].join('');
 
   var placeholder = document.getElementById('header-placeholder');
   if (!placeholder) return;
 
-  placeholder.outerHTML = '<nav class="navbar" id="navbar">'
-    + '<div class="nav-container">'
-    + logoHtml
-    + '<ul class="nav-links" id="nav-links">' + linksHtml + '</ul>'
-    + '<button class="lang-toggle" id="lang-toggle" aria-label="Toggle language" title="Switch language">'
+  placeholder.outerHTML = '<a class="skip" href="#conteudo">Pular para o conteúdo</a>'
+    + '<header class="navbar" id="navbar">'
+    + '<nav class="nav-container">'
+    + '<a href="' + home + '#hero" class="logo" aria-label="Rodrigo de Sousa">RdS</a>'
+    + '<button type="button" class="lang-toggle" id="lang-toggle">'
     + '<span class="lang-pt">PT</span><span class="lang-en">EN</span>'
     + '</button>'
-    + '<button class="hamburger" id="hamburger" aria-label="Menu">'
+    + '<button type="button" class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">'
     + '<span></span><span></span><span></span>'
     + '</button>'
-    + '</div>'
-    + '</nav>';
+    + '<ul class="nav-links" id="nav-links">'
+    + li(home + '#carreira', 'nav.career', 'Carreira')
+    + li(home + '#projetos', 'nav.projects', 'Projetos')
+    + li(home + '#parceria', 'nav.partner', 'Parcerias')
+    + li(basePath + 'driver/index.html', 'nav.driver', 'Piloto', active === 'driver')
+    + li(basePath + 'curriculo/index.html', 'nav.cv', 'Currículo', active === 'cv')
+    + '</ul>'
+    + '</nav>'
+    + '</header>';
+
+  // ---- Menu no celular ----
+  var button = document.getElementById('hamburger');
+  var links = document.getElementById('nav-links');
+  var navbar = document.getElementById('navbar');
+
+  function setMenu(open) {
+    button.classList.toggle('open', open);
+    links.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    // O conteúdo atrás do menu sai do alcance do teclado
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el !== navbar && el.tagName !== 'SCRIPT') el.inert = open;
+    });
+  }
+
+  button.addEventListener('click', function () { setMenu(!links.classList.contains('open')); });
+  links.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && links.classList.contains('open')) { setMenu(false); button.focus(); }
+  });
+  window.matchMedia('(min-width: 1001px)').addEventListener('change', function () { setMenu(false); });
 })();
