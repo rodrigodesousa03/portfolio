@@ -186,6 +186,7 @@ export function start() {
     x.fillStyle = hot ? '#ff7a1a' : '#11151b'; x.fillRect(0, 0, w, h); x.fillStyle = hot ? '#17100a' : '#f6f2ec'; x.textBaseline = 'middle';
     x.font = `750 168px ${FONT}`; x.fillText(txt(name), 60, h / 2 + 10); x.textAlign = 'right'; x.font = `600 92px ${FONT}`; x.fillStyle = hot ? '#17100a' : '#ff8a35'; x.fillText(`${txt('sector')} ${n}`, w - 60, h / 2 + 8); }); });
   // garagem dos boxes
+  let moveBay = null, bayFar = false;
   {
     const lane = (a, b, y, mat, k0 = 0, k1 = 1) => { const n = 50, v = [], uv = [], ix = []; for (let i = 0; i <= n; i++) { const k = k0 + (k1 - k0) * i / n, p = pc.getPointAt(k), t = pc.getTangentAt(k), sd = new T.Vector3().crossVectors(t, UP).normalize(); for (const x of [a, b]) { const q = p.clone().addScaledVector(sd, x); v.push(q.x, q.y + y, q.z); } uv.push(0, k * PL / 8, 1, k * PL / 8); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); mat.side = T.DoubleSide; scene.add(new T.Mesh(g, mat)); };
     lane(-26, 11, -.09, M(0x33363e, { roughness: .75 }), .16, 1); lane(-4.6, -4.45, -.05, M(0xe8e6e0), .3, .82); lane(4.45, 4.6, -.05, M(0xe8e6e0), .42, .82); lane(-.09, .09, -.03, glow(0xff7a1a, 1.2), 0, .97);
@@ -201,12 +202,15 @@ export function start() {
     // box aberto, como o da cena seguinte
     put(7, 4.4, .2, dk, 0, 2.2, -10.4); for (const x of [-3.5, 3.5]) put(.15, 4.4, 10.4, dk, x, 2.2, -5.2); put(6.8, .22, .06, hot, 0, 1.15, -10.26); for (const x of [-3.4, 3.4]) put(.05, .22, 9.8, hot, x, 1.15, -5.2); for (const z of [-2, -5, -8]) for (const x of [-1.7, 1.7]) put(1.9, .06, .14, lit, x, 4.3, z);
     for (const [x, h] of [[-2.6, 1.1], [-1.6, .85], [2.5, 1.2]]) put(.85, h, .5, M(0x353c49), x, h / 2, -9.9);
-    const bay = new T.PointLight(0xffe2ba, 60, 17, 1.6); bay.position.set(0, 3.9, -4); g.add(bay);
+    const bay = new T.PointLight(0xffe2ba, 60, 17, 1.6); bay.position.set(0, 3.9, -4); g.add(bay); g.updateMatrixWorld(true); const home = bay.getWorldPosition(new T.Vector3()); scene.attach(bay);
+    // a mesma luz atende a garagem e, depois, o pódio: ligar uma luz nova no meio do caminho travaria a imagem
+    moveBay = far => { if (far === bayFar) return; bayFar = far; bay.position.copy(far ? pod.root.localToWorld(new T.Vector3(.4, 4.6, 3.6)) : home); bay.color.setHex(far ? 0xffe0bd : 0xffe2ba); bay.intensity = far ? 44 : 60; };
     const spill = new T.Mesh(new T.PlaneGeometry(12, 15).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ ...add(0xffb070, .5), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); spill.position.set(0, .02, 3); g.add(spill);
     const nm = new T.Mesh(new T.PlaneGeometry(11, 1.35), new T.MeshBasicMaterial({ toneMapped: false })); nm.position.set(0, 5.35, .43); g.add(nm);
     signs.push(() => { nm.material.map?.dispose(); nm.material.map = paint(1408, 173, (x, w, h) => { x.fillStyle = '#ff7a1a'; x.fillRect(0, 0, w, h); x.fillStyle = '#17100a'; x.font = `750 124px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Rodrigo de Sousa', w / 2, h / 2 + 7); }); nm.material.needsUpdate = true; });
   }
-  const pod = makePodium({ paint, signs, font: FONT, txt }); place(pod.root, POD); pod.root.translateX(SIDE); pod.root.rotateY(FACE); pod.root.updateMatrixWorld(true); (self.requestIdleCallback || setTimeout)(() => pod.build(), { timeout: 6000 });
+  const pod = makePodium({ paint, signs, font: FONT, txt }); place(pod.root, POD); pod.root.translateX(SIDE); pod.root.rotateY(FACE); pod.root.updateMatrixWorld(true);
+  setTimeout(() => pod.build().then(() => { const was = pod.root.visible; pod.warm(() => { pod.root.visible = true; R.compile(scene, cam); pod.root.visible = was; }); dirty = true; }), 1200);
   // placas à beira da pista: por onde passei, da primeira empresa até a atual
   const pics = Object.fromEntries(Object.entries(LOGOS).map(([k, src]) => [k, Object.assign(new Image(), { src })]));
   const boards = [];
@@ -282,12 +286,17 @@ export function start() {
   const dusk = q => { const w = mod(q); return Math.min(1, w * 1.35) * (1 - T.MathUtils.smoothstep(w, .97, .998)); };   // anoitece ao longo da volta
   // chegada: o carro vai para a vaga, a câmera para na frente do pódio
   const hud = document.getElementById('hud'); let ft = 0, blend = 0, gone = false; const podQ = new T.Quaternion(), camQ = new T.Quaternion(), look = new T.Matrix4();
+  const V3 = T.Vector3, go1 = (dt, k) => 1 - Math.exp(-dt * k); let fin = null; const spin = new V3(), rot0 = new T.Quaternion(), dq = new T.Quaternion();   // giro da câmera, para a chegada continuar de onde ele estava
+  const mark = () => { const l = pod.root.worldToLocal(car.position.clone()), q = pod.root.quaternion.clone().invert(), d = new V3(0, 0, -1).applyQuaternion(car.quaternion).applyQuaternion(q).setY(0).normalize(), v0 = T.MathUtils.clamp(v, 7, 20); fin = { plan: pod.plan(l.x, l.z, d, v0), cam: cam.position.clone(), rot: cam.quaternion.clone(), spin: spin.clone(), vel: d.clone().applyQuaternion(pod.root.quaternion).multiplyScalar(v0) }; };
   function finale(dt) {
-    const e = ease(blend), l = pod.root.worldToLocal(car.position.clone()), p = pod.park(ft, l.x, l.z, way(u).t.clone().applyQuaternion(pod.root.quaternion.clone().invert())), k = blend < 1 && ft > SCENE ? e : 1;
-    car.position.lerp(pod.root.localToWorld(new T.Vector3(p.x, .02, p.z)), k); podQ.setFromAxisAngle(UP, p.a).premultiply(pod.root.quaternion); car.quaternion.slerp(podQ, k);
-    wheels.forEach(w => w.rotation.x += w.userData.dir * (1 - p.done) * dt * 40);
-    const h = 1 - ease(T.MathUtils.clamp((ft - 4.3) / 2, 0, 1)), c = ease(T.MathUtils.clamp(ft / 3.2, 0, 1)) * e, pos = pod.root.localToWorld(wide ? new T.Vector3(-3.4 - .2 * h + mx * .8, 1.95 + .3 * h - my * .3, 13 + 4.8 * h) : new T.Vector3(-.5, 1.9, 10.2)), to = pod.root.localToWorld(new T.Vector3(wide ? -2.2 - .2 * h : .1, wide ? 1.75 : 1.5, 0));
-    camQ.setFromRotationMatrix(look.lookAt(pos, to, UP)); cam.position.lerp(pos, c); cam.quaternion.slerp(camQ, c); pod.update(ft, dt);
+    if (!fin) mark(); const e = ease(blend), T1 = fin.plan.time, T2 = T1 + .9, t = ft - T1 + 2.3, p = fin.plan.at(ft), sm = (a, b) => ease(T.MathUtils.clamp((ft - a) / (b - a), 0, 1));
+    car.position.lerp(pod.root.localToWorld(new V3(p.x, .02, p.z)), e); podQ.setFromAxisAngle(UP, p.a).premultiply(pod.root.quaternion); car.quaternion.slerp(podQ, e);
+    wheels.forEach(w => w.rotation.x += w.userData.dir * p.s / .345); steer.forEach(h => h.rotation.y = (h.position.x < 0 ? Math.PI : 0) + T.MathUtils.clamp(p.steer * 1.6, -.45, .45)); brake += (p.stop * .7 - brake) * go1(dt, 6);
+    // câmera: segue em frente na velocidade do carro e assenta diante do pódio, sem parada no meio
+    const h = 1 - sm(T1 - .6, T1 + 4.6), pos = pod.root.localToWorld(wide ? new V3(-3.4 - .2 * h + mx * .8, 1.95 + .3 * h - my * .3, 13 + 4.8 * h) : new V3(-.5 + 2.3 * h, 1.9, 10.2 + 3.6 * h)), to = pod.root.localToWorld(new V3(wide ? -2.2 - .2 * h : .1 + 2.3 * h, wide ? 1.75 : 1.5, 0));
+    const k = Math.min(1, ft / T2), k2 = k * k, k3 = k2 * k, at0 = fin.cam.clone().addScaledVector(fin.vel, (k3 - 2 * k2 + k) * T2).lerp(pos, 3 * k2 - 2 * k3);
+    const aim = car.position.clone().addScaledVector(UP, 1).lerp(to, sm(.5, T2)); const w = .45 * (1 - Math.exp(-ft / .45)); camQ.setFromAxisAngle(fin.spin.clone().normalize(), fin.spin.length() * w).multiply(fin.rot).slerp(podQ.setFromRotationMatrix(look.lookAt(at0, aim, UP)), sm(0, 1.8));
+    cam.position.lerp(at0, e); cam.quaternion.slerp(camQ, e); pod.update(t, dt);
   }
   function draw(dt) {
     const f = way(u), x = xw(u), g = way(u + .004); car.position.copy(at(f, x, .02));
@@ -307,7 +316,7 @@ export function start() {
       const k = intro * intro * (3 - 2 * intro), o = cam.position.clone().sub(car.position).applyAxisAngle(UP, -2.5 * k); cam.position.copy(car.position).add(o); cam.position.y -= .5 * k;
       const q = cam.quaternion.clone(); cam.lookAt(car.position.clone().addScaledVector(UP, .75)); cam.quaternion.slerp(q, 1 - Math.min(1, k * 4));
     }
-    if (mod(u) < .5) gone = false; pod.root.visible = mod(u) > .6 && !gone; boards.forEach(b => b.g.visible = !pod.root.visible);
+    if (mod(u) < .5) gone = false; pod.root.visible = mod(u) > .6 && !gone; moveBay(pod.root.visible && mod(u) > .8); boards.forEach(b => b.g.visible = !pod.root.visible);
     const fast = Math.min(1, Math.abs(v) / 80);
     if (!still.matches) {
       cam.translateX(mx * .5); cam.translateY(-my * .25 + Math.sin(performance.now() * .05) * .012 * fast);
@@ -316,16 +325,17 @@ export function start() {
     }
     beam.intensity = 260 * (1 - .93 * (inPit(u) ? T.MathUtils.smoothstep((u - PIT) * LEN, PL - 24, PL - 6) : 0));   // farol baixo dentro da garagem
     if (blend > 0) finale(dt); hud.classList.toggle('podio', blend > 0);
-    trails.forEach(m => { m.material.opacity = fast * .85; m.visible = fast > .03; if (!m.visible) return; const p = m.geometry.attributes.position; for (let i = 0; i <= TR; i++) { const w = u - Math.sign(v || 1) * (.0019 + i / TR * .017 * fast), q = at(way(w), xw(w) + m.userData.x, .8); p.setXYZ(i * 2, q.x, q.y - .022, q.z); p.setXYZ(i * 2 + 1, q.x, q.y + .022, q.z); } p.needsUpdate = true; });
+    trails.forEach(m => { m.material.opacity = fast * .85; m.visible = fast > .03 && !blend; if (!m.visible) return; const p = m.geometry.attributes.position; for (let i = 0; i <= TR; i++) { const w = u - Math.sign(v || 1) * (.0019 + i / TR * .017 * fast), q = at(way(w), xw(w) + m.userData.x, .8); p.setXYZ(i * 2, q.x, q.y - .022, q.z); p.setXYZ(i * 2 + 1, q.x, q.y + .022, q.z); } p.needsUpdate = true; });
     halos.forEach(h => h.material.opacity = (h.scale.x > 2 ? .3 : .5) + Math.max(0, brake) * .5);
     gates.forEach(g => g.m.color.setScalar(T.MathUtils.lerp(.42, 1.12, T.MathUtils.smoothstep(u, g.u - .06, g.u - .025))));
     spots.forEach(a => a.classList.toggle('foi', mod(u) >= +a.dataset.v - .035)); bar.style.transform = `scaleX(${Math.min(1, mod(u) / FINISH)})`;
+    if (!blend && dt) { dq.copy(rot0).invert().premultiply(cam.quaternion); const g = dq.w < 0 ? -2 : 2; spin.lerp(new V3(dq.x, dq.y, dq.z).multiplyScalar(g / dt).clampLength(0, .8), .5); } rot0.copy(cam.quaternion);
     R.render(scene, cam);
   }
   // acelerar: um clique e o carro dirige até a próxima parada; o conteúdo some durante o trajeto
   for (const b of document.querySelectorAll('.vai')) b.addEventListener('click', () => go(1));
   const gas = document.getElementById('gas'), gasA = gas.querySelector('b'), gasB = gas.querySelector('span'), STOPS = [['s0', 0], ...SECTORS.map(([, n, , w]) => [n, w - .021]), ['s4', PARK]];
-  let slow = 0, seen = 0, drive = null, here = -1;
+  let slow = 0, seen = 0, drive = null, here = -1; const NEAR = 15, LASTSEC = secs.length - 1;   // a chegada começa 15 m antes do ponto final
   const label = () => { const y = scrollY + H * .5; let i = 0; secs.forEach((e, k) => { if (e.offsetTop <= y) i = k; }); if (i === here || drive) return; here = i; const n = (i + 1) % STOPS.length; gasA.textContent = txt(n ? 'go' : 'again'); gasB.textContent = n ? `${txt('until')} ${txt(STOPS[n][0])}` : txt('back'); };
   function go(i, direct) {                                             // direct: menu, atalhos e mapa; vai logo para perto do setor e só faz a chegada
     if (i === 0 && !still.matches && !blend) gone = true;
@@ -391,7 +401,7 @@ export function start() {
   });
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; });
 
-  const go1 = (dt, k) => 1 - Math.exp(-dt * k);
+  
   function tick(now) {
     requestAnimationFrame(tick); const raw = (now - last) / 1000 || .016, dt = Math.min(.05, raw); last = now;
     if (drive?.step !== undefined) {
@@ -404,22 +414,24 @@ export function start() {
     if (drive) {
       drive.t += dt; if (!drive.moved && drive.t > .3) { drive.moved = true; scrollTo({ top: drive.y, behavior: 'instant' }); }
       if (drive.t < drive.wait) return;
-      if (drive.wait && !drive.cut) { drive.cut = true; u = drive.from; if (blend) { blend = ft = 0; if (drive.home) gone = true; } v = drive.direct ? 32 : 0; document.body.classList.remove('corte'); }
+      if (drive.wait && !drive.cut) { drive.cut = true; u = drive.from; if (blend) { blend = ft = 0; fin = null; if (drive.home) gone = true; } v = drive.direct ? 32 : 0; document.body.classList.remove('corte'); }
       const k = Math.min(1, (drive.t - drive.wait) / drive.d), was = v, from = u; u = drive.from + (drive.to - drive.from) * (drive.direct ? 1 - (1 - k) ** 2 : cruise(k, drive.tour ? .1 : .3));
       if (drive.tour && drive.t > .35) show(k > .985 ? -1 : boards.findIndex(b => b.u > u + .008)); pan += ((drive.tour && k < .9 ? 1 : 0) - pan) * go1(dt, 1.5);
       v += ((u - from) * LEN / dt - v) * go1(dt, 9); brake += (T.MathUtils.clamp((was - v) / dt / 60, -1, 1) - brake) * go1(dt, 8); gasA.textContent = Math.round(312 * (1 - Math.exp(-v / 45))) + ' km/h';
+      if (!still.matches && !drive.tour && drive.y === secs[LASTSEC].offsetTop && (drive.to - u) * LEN < NEAR && drive.t - drive.wait > .4) { draw(dt); mark(); arrive(); ft = 0; blend = 1; dirty = true; return; }   // emenda na chegada sem frear antes
       draw(dt); if (k === 1) arrive(); return;
     }
     if (covers.some(c => scrollY >= c[0] && scrollY <= c[1])) { u = target(); v = 0; return; }      // painel cobre a pista: nada a desenhar
     const g = target(), d = g - u, was = v, sway = Math.abs(px - mx) + Math.abs(py - my) > .004 && !still.matches;
     if (scrollY > 40) intro = Math.max(0, intro - dt * 3); else if (intro > 0) intro = Math.max(0, intro - dt / 3.2);
     // na chegada, a comemoração começa sozinha e volta ao início se a pessoa sair dali
-    const end = g > PARK - .002, there = end && Math.abs(d) < .0015;
-    if (there || (end && ft > 0)) { if (still.matches) { blend = 1; if (ft !== SCENE + .4) { ft = SCENE + .4; dirty = true; } } else { blend = Math.min(1, blend + dt * 3); if (ft < PARTY) { ft += dt; dirty = true; } } }
-    else if (blend > 0) { blend = still.matches ? 0 : Math.max(0, blend - dt * 1.6); if (!blend) ft = 0; dirty = true; }
+    const end = g > PARK - .002, there = end && Math.abs(d) * LEN < NEAR;
+    if (there && !blend && !still.matches) { mark(); u = g; blend = 1; }
+    if (there || (end && ft > 0)) { if (still.matches) { blend = 1; if (ft !== SCENE + 3.5) { ft = SCENE + 3.5; dirty = true; } } else { blend = Math.min(1, blend + dt * 3); if (ft < PARTY + 3) { ft += dt; dirty = true; } } }
+    else if (blend > 0) { blend = still.matches ? 0 : Math.max(0, blend - dt * 1.6); if (!blend) { ft = 0; fin = null; } dirty = true; }
     if (Math.abs(d) < 1e-5 && Math.abs(v) < .2 && !dirty && !sway && !(intro > 0) && brake < .02) { slow = seen = 0; return; }
     if (Math.abs(d) > .12 && !still.matches) { u = g - Math.sign(d) * .04; v = 0; }      // salto longo (tecla End, barra de rolagem): corta o caminho
-    const from = u; u = still.matches || Math.abs(d) < 1e-6 ? g : u + T.MathUtils.clamp((g - u) * (1 - Math.exp(-dt * 5)), -80 * dt / LEN, 80 * dt / LEN);   // rolagem brusca não vira disparada
+    const from = u; u = still.matches || Math.abs(d) < 1e-6 ? g : u + T.MathUtils.clamp((g - u) * (1 - Math.exp(-dt * 5)), -80 * dt / LEN, (end ? Math.min(80, 17 + Math.max(0, d * LEN - NEAR) * .9) : 80) * dt / LEN);   // rolagem brusca não vira disparada
     v += ((u - from) * LEN / dt - v) * (1 - Math.exp(-dt * 9)); if (still.matches) v = 0;
     brake += (T.MathUtils.clamp((Math.abs(was) - Math.abs(v)) / dt / 60, -1, 1) - brake) * (1 - Math.exp(-dt * 8));
     mx += (px - mx) * (1 - Math.exp(-dt * 4)); my += (py - my) * (1 - Math.exp(-dt * 4));

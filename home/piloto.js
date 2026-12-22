@@ -10,15 +10,16 @@ const ell = (x, y, z, c, r) => { const a = (x - c[0]) / r[0], b = (y - c[1]) / r
 const cone = (x, y, z, a, b, ra, rb) => { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2], h = clamp((px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz), 0, 1); return len(px - bx * h, py - by * h, pz - bz * h) - (ra + (rb - ra) * h); };
 
 // superfície de um volume (surface nets), com normais tiradas do próprio volume
-function skin(f, lo, hi, s, mirror) {
+// é um gerador: quem chama decide se faz de uma vez ou em fatias curtas, para não travar a página
+function* skin(f, lo, hi, s, mirror) {
   const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / s) + 1), [X, Y, Z] = n, g = new Float32Array(X * Y * Z), id = (i, j, k) => i + X * (j + Y * k), cell = new Int32Array(X * Y * Z).fill(-1), P = [], ix = [];
-  for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) {
+  for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) { if (j % 24 === 0) yield; for (let i = 0; i < X; i++) {
     if (mirror && i > (X - 1) / 2) { g[id(i, j, k)] = g[id(X - 1 - i, j, k)]; continue; }
     const c = i - i % 4 + X * (j - j % 4 + Y * (k - k % 4)), far = i % 4 || j % 4 || k % 4 ? abs(g[c]) > 7.5 * s : false;       // longe da superfície não precisa de detalhe
     g[id(i, j, k)] = far ? g[c] : f(lo[0] + i * s, lo[1] + j * s, lo[2] + k * s);
-  }
+  } }
   const C = [0, 1, 2, 3, 4, 5, 6, 7].map(c => [c & 1, c >> 1 & 1, c >> 2]), E = []; for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) if (!(a & b)) E.push([a, a | b]);
-  for (let k = 0; k < Z - 1; k++) for (let j = 0; j < Y - 1; j++) for (let i = 0; i < X - 1; i++) {
+  for (let k = 0; k < Z - 1; k++) for (let j = 0, _ = yield; j < Y - 1; j++) for (let i = 0; i < X - 1; i++) {
     let m = 0; const v = C.map((c, q) => { const w = g[id(i + c[0], j + c[1], k + c[2])]; if (w < 0) m |= 1 << q; return w; }); if (!m || m === 255) continue;
     let x = 0, y = 0, z = 0, t = 0; for (const [a, b] of E) if ((m >> a & 1) !== (m >> b & 1)) { const h = v[a] / (v[a] - v[b]); x += lerp(C[a][0], C[b][0], h); y += lerp(C[a][1], C[b][1], h); z += lerp(C[a][2], C[b][2], h); t++; }
     cell[id(i, j, k)] = P.length / 3; P.push(lo[0] + (i + x / t) * s, lo[1] + (j + y / t) * s, lo[2] + (k + z / t) * s);
@@ -30,7 +31,7 @@ function skin(f, lo, hi, s, mirror) {
     if (o !== g[id(i, j + 1, k)] < 0) quad(c(1, 0, 1), c(1, 0, 0), c(0, 0, 0), c(0, 0, 1), !o);
     if (o !== g[id(i, j, k + 1)] < 0) quad(c(1, 1, 0), c(0, 1, 0), c(0, 0, 0), c(1, 0, 0), !o);
   }
-  const N = [], e = s * .6; for (let q = 0; q < P.length; q += 3) { const [x, y, z] = P.slice(q, q + 3), a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = len(a, b, c) || 1; N.push(a / l, b / l, c / l); }
+  const N = [], e = s * .6; for (let q = 0; q < P.length; q += 3) { if (q % 900 === 0) yield; const [x, y, z] = P.slice(q, q + 3), a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = len(a, b, c) || 1; N.push(a / l, b / l, c / l); }
   const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); G.setIndex(ix); return G;
 }
 
@@ -95,10 +96,12 @@ function fabric() {
 }
 // capacete fechado; origem no centro da cabeça
 const helmet = (x, y, z) => { x = Math.abs(x); let d = ell(x, y, z, [0, .022, -.012], [.122, .132, .15]); d = smin(d, ell(x, y, z, [0, -.052, .052], [.094, .073, .098]), .06); d = smin(d, ell(x, y, z, [.05, -.05, -.05], [.066, .075, .08]), .05); d = smin(d, ell(x, y, z, [0, .085, -.135], [.055, .022, .05]), .03); return Math.max(d, -.104 - y); };
-const shell = () => painted({ color: 0xff5a08, roughness: .22 }, '', `vec3 K=${OUT},W=${WH};float a=abs(atan(vO.x,vO.z)),up=st(-.095,vO.y);
-  C=mix(C,W,st(.018,ax)*(1.-st(.058,ax))*st(.05,vO.y));C=mix(C,W,ln(vO.y+.054+.05*smoothstep(.5,2.6,a),.012)*st(.62,a));C=mix(C,K,1.-st(-.082,vO.y));
-  vec2 v=vec2(a,vO.y-.012+.012*a);float fr=bx(v,vec2(0.,0.),vec2(1.42,.05),.034),vi=bx(v,vec2(0.,0.),vec2(1.36,.042),.03);C=mix(C,K,fr);C=mix(C,mix(vec3(.012,.016,.03),vec3(.16,.05,.02),smoothstep(-.02,.045,vO.y)*.55),vi);rgh=mix(rgh,.04,vi);mtl=mix(mtl,.55,vi);
-  C=mix(C,K,bx(vec2(ax,vO.y),vec2(.036,-.066),vec2(.02,.006),.004)*st(.05,vO.z));C=mix(C,vec3(.3),bx(v,vec2(1.36,0.),vec2(.07,.012),.01));`);
+const shell = () => painted({ color: 0x0d0e12, roughness: .2 }, '', `vec3 K=${OUT},W=vec3(.5,.51,.53),O=${OR};float a=abs(atan(vO.x,vO.z));
+  float top=st(.05,vO.y);C=mix(C,O,st(.02,ax)*(1.-st(.05,ax))*top);C=mix(C,W,ln(ax-.0575,.0035)*top);
+  float sw=vO.y+.05+.062*smoothstep(.5,2.6,a);C=mix(C,O,ln(sw,.013)*st(.62,a));C=mix(C,W,ln(sw+.021,.0035)*st(.62,a));C=mix(C,O,ln(vO.y+.09,.004));
+  vec2 v=vec2(a,vO.y-.012+.012*a);float fr=bx(v,vec2(0.,0.),vec2(1.42,.05),.034),vi=bx(v,vec2(0.,0.),vec2(1.37,.044),.03);C=mix(C,vec3(.2,.205,.22),fr);
+  C=mix(C,mix(vec3(.02,.012,.012),vec3(.75,.16,.02),smoothstep(-.035,.05,vO.y)*.6),vi);rgh=mix(rgh,.05,vi);mtl=mix(mtl,.6,vi);
+  C=mix(C,W*.35,bx(vec2(ax,vO.y),vec2(.036,-.066),vec2(.02,.006),.004)*st(.05,vO.z));C=mix(C,O,bx(v,vec2(1.36,0.),vec2(.07,.012),.01));`);
 // luva: palma para -x, dedos para -y; curl fecha a mão
 const glove = curl => (x, y, z) => {
   let d = cone(x, y, z, [0, .02, 0], [0, -.03, 0], .035, .034); d = smin(d, ell(x, y, z, [0, -.062, 0], [.019, .045, .042]), .02);
@@ -109,38 +112,40 @@ const glove = curl => (x, y, z) => {
 const keys = a => p => { p = p - Math.floor(p); let i = 0; while (p > a[i + 1][0]) i++; const k = (p - a[i][0]) / (a[i + 1][0] - a[i][0]); return lerp(a[i][1], a[i + 1][1], k * k * (3 - 2 * k)) * Math.PI / 180; };
 const HIP = keys([[0, 27], [.12, 24], [.32, 4], [.52, -13], [.62, -6], [.78, 24], [.9, 30], [1, 27]]), KNEE = keys([[0, 4], [.13, 17], [.38, 5], [.5, 12], [.62, 42], [.73, 62], [.87, 26], [.97, 4], [1, 4]]), FOOT = keys([[0, 2], [.09, -7], [.42, 11], [.61, -17], [.76, 2], [1, 2]]);
 
-export function makeDriver() {
+export function* makeDriver() {
   const g = new T.Group(), bones = [], seg = [], S2 = [1, -1];
   const bone = (p, to, end, r, side = 0) => { const b = new T.Bone(); b.userData.p = p; b.position.set(...p); if (to) { const q = to.userData.p; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); to.add(b); } bones.push(b); seg.push([p, end, r, side]); return b; };
   const m = (p, s) => [p[0] * s, p[1], p[2]];
   const hips = bone([0, .96, 0], null, [0, 1.0, 0], .14), spine = bone([0, 1.06, 0], hips, [0, 1.17, 0], .12), chest = bone([0, 1.22, 0], spine, [0, 1.42, 0], .13), neck = bone([0, 1.5, -.005], chest, [0, 1.56, 0], .062), head = bone([0, 1.585, .01], neck, [0, 1.75, 0], .1);
   const arms = S2.map(s => { const c = bone(m([.05, 1.44, -.01], s), chest, m([.14, 1.43, -.01], s), .062, s), up = bone(m(SH, s), c, m(EL, s), .058, s), low = bone(m(EL, s), up, m(WR, s), .045, s), hand = bone(m(WR, s), low, m([WR[0] + .05, WR[1] - .06, WR[2]], s), .036, s); return { s, c, up, low, hand }; });
   const legs = S2.map(s => { const up = bone(m(HP, s), hips, m(KN, s), .082, s), low = bone(m(KN, s), up, m(AN, s), .055, s), foot = bone(m(AN, s), low, m([.115, .045, .13], s), .046, s); return { s, up, low, foot }; });
-  const G = skin(body, [-.6525, -.012, -.17], [.6525, 1.6, .215], .0145, true), pos = G.attributes.position, si = [], sw = [];
+  const G = yield* skin(body, [-.6525, -.012, -.17], [.6525, 1.6, .215], .0145, true), pos = G.attributes.position, si = [], sw = [];
   for (let i = 0; i < pos.count; i++) {
+    if (i % 250 === 0) yield;
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), w = seg.map(([a, b, r, s], j) => s && x * s < -.004 ? [j, 0] : [j, Math.exp(-Math.max(0, cone(x, y, z, a, b, r, r) + .004) / .017)]).sort((a, b) => b[1] - a[1]).slice(0, 4), t = w.reduce((a, b) => a + b[1], 0) || 1;
     w.forEach(q => { si.push(q[0]); sw.push(q[1] / t); });
   }
   G.setAttribute('skinIndex', new T.Uint16BufferAttribute(si, 4)); G.setAttribute('skinWeight', new T.Float32BufferAttribute(sw, 4));
   const mesh = new T.SkinnedMesh(G, fabric()); mesh.add(hips); mesh.frustumCulled = false; g.add(mesh); g.updateMatrixWorld(true); mesh.bind(new T.Skeleton(bones));
-  const cap = new T.Mesh(skin(helmet, [-.144, -.12, -.2], [.144, .17, .165], .008, true), shell()); cap.position.set(0, .068, .012); cap.scale.setScalar(1.07); head.add(cap);
+  const cap = new T.Mesh(yield* skin(helmet, [-.144, -.12, -.2], [.144, .17, .165], .008, true), shell()); cap.position.set(0, .068, .012); cap.scale.setScalar(1.07); head.add(cap);
   const black = new T.MeshPhysicalMaterial({ color: 0x15171c, roughness: .55, clearcoat: .2 }), hand = c => skin(glove(c), [-.1, -.19, -.06], [.05, .06, .085], .006);
-  const open = hand(.12), shut = hand(.82), soft = hand(.38);
+  const open = yield* hand(.12), shut = yield* hand(.82), soft = yield* hand(.38);
   arms.forEach(a => { a.grip = new T.Group(); a.grip.rotation.z = a.s * REST; a.hand.add(a.grip); a.twist = new T.Group(); a.twist.scale.x = a.s; a.grip.add(a.twist); a.glove = new T.Mesh(soft, black); a.twist.add(a.glove); a.fore = V(-DY, a.s * DX, 0).normalize(); a.hold = new T.Object3D(); a.hold.position.set(-.03, -.09, 0); a.twist.add(a.hold); });
   black.side = T.DoubleSide;
   const q = new T.Quaternion(), Zx = V(0, 0, 1), y0 = hips.position.y;
 
   // d: metros andados; go: 1 andando, 0 parado; up: 0 braços soltos, 1 comemorando; climb: subindo degrau
-  function pose(d, go, up, climb, t) {
+  // duck: 1 agachado, saindo do carro
+  function pose(d, go, up, climb, t, duck = 0) {
     const c = d / 1.36, low = legs.map((l, i) => {
-      const p = c + i * .5, lift = climb * Math.max(0, Math.sin((p - Math.floor(p) - .5) * 2 * Math.PI)), h = (HIP(p) + lift * .55) * go + (1 - go) * (i ? .05 : -.02), k = (KNEE(p) + lift * .5) * go + (1 - go) * (i ? .1 : .02), f = FOOT(p) * go + (1 - go) * -(h - k);
+      const p = c + i * .5, lift = climb * Math.max(0, Math.sin((p - Math.floor(p) - .5) * 2 * Math.PI)), h = (HIP(p) + lift * .55) * go + (1 - go) * (i ? .05 : -.02) + duck * 1.3, k = (KNEE(p) + lift * .5) * go + (1 - go) * (i ? .1 : .02) + duck * 2.05, f = FOOT(p) * go * (1 - duck) + (1 - go * (1 - duck)) * -(h - k);
       l.up.rotation.set(-h, 0, (1 - go) * l.s * .075); l.low.rotation.x = k; l.foot.rotation.set(-f, (1 - go) * l.s * .22, 0);
       const a = h - k + f, y = -L1 * Math.cos(h) - L2 * Math.cos(h - k); return Math.min(y - .09 * Math.cos(a) - .055 * Math.sin(a), y - .09 * Math.cos(a) + .155 * Math.sin(a));
     });
     const sway = Math.sin(c * 2 * Math.PI), breath = Math.sin(t * 1.7) * (1 - go), cheer = up * Math.sin(t * 4.6) * clamp((14 - t) / 3, 0, 1);
     hips.position.y = y0 - .935 - Math.min(...low) + .002; hips.position.x = -.014 * sway * go + .018 * (1 - go); hips.rotation.set(.03 * go, .1 * Math.cos(c * 2 * Math.PI) * go, .03 * sway * go - .03 * (1 - go));
-    spine.rotation.set(.045 * go - .03 * up, -.08 * Math.cos(c * 2 * Math.PI) * go, .03 * (1 - go) - .02 * sway * go); chest.rotation.set(breath * .012 - .05 * up, -.12 * Math.cos(c * 2 * Math.PI) * go, up * .05);
-    neck.rotation.set(0, .06 * Math.cos(c * 2 * Math.PI) * go, 0); head.rotation.set(-.05 * go - .04 * up, -up * .32, up * .03);
+    spine.rotation.set(duck * .55 + .045 * go - .03 * up, -.08 * Math.cos(c * 2 * Math.PI) * go, .03 * (1 - go) - .02 * sway * go); chest.rotation.set(breath * .012 - .05 * up, -.12 * Math.cos(c * 2 * Math.PI) * go, up * .05);
+    neck.rotation.set(-duck * .3, .06 * Math.cos(c * 2 * Math.PI) * go, 0); head.rotation.set(-.05 * go - .04 * up, -up * .32, up * .03);
     arms.forEach(a => {
       const swing = a.s * Math.cos(c * 2 * Math.PI) * go, cup = a.s > 0;            // braço contrário à perna
       const ab = cup ? lerp(.17, 2.62 + cheer * .05, up) : lerp(.17, 1.0 + cheer * .02, up), fwd = swing * .42 + (cup ? up * .1 : up * .28), bend = lerp(.28 + Math.max(0, swing) * .35, cup ? .1 : .3, up);

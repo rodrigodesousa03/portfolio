@@ -3,7 +3,7 @@
 import * as T from './three.js';
 import { makeDriver } from './piloto.js';
 
-export const SCENE = 7.2, PARTY = 14;               // segundos até a pose final; fim dos confetes
+export const SCENE = 9, PARTY = 15.8;               // segundos até a pose final; fim dos confetes
 const clamp = T.MathUtils.clamp, ease = t => t * t * (3 - 2 * t), part = (t, a, b) => ease(clamp((t - a) / (b - a), 0, 1));
 const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .55, ...o });
 const glow = (color, k = 1) => new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(k), toneMapped: false });
@@ -34,13 +34,12 @@ export function makePodium({ paint, signs, font, txt }) {
   const flag = paint(1440, 160, (x, w, h) => { for (let a = 0; a < 36; a++) for (let b = 0; b < 4; b++) { x.fillStyle = (a + b) % 2 ? '#f6f2ec' : '#101318'; x.fillRect(a * 40, b * 40, 40, 40); } });
   put(new T.PlaneGeometry(8.9, .99), new T.MeshBasicMaterial({ map: flag, color: 0xd0d0d0, toneMapped: false }), 0, 4.1, -1.46, root); put(box(8.9, .05, .04), edge, 0, 3.55, -1.45, root);
   for (const x of [-4.1, 4.1]) { put(box(.09, 4.4, .06), glow(0xffd9ae, 1.6), x, 1.2, -1.42, root).scale.y = .5; }
-  const lamp = new T.PointLight(0xffe0bd, 38, 14, 1.7); lamp.position.set(.4, 4.6, 3.6); root.add(lamp); const rim = new T.PointLight(0xffb27a, 14, 6, 1.6); rim.position.set(2.6, 3.4, -.9); root.add(rim);
   // o lugar vago: um anel aceso e o segundo troféu
   const ring = put(new T.TorusGeometry(.42, .022, 8, 48).rotateX(Math.PI / 2), glow(0xff8a35, 1.7), -.78, top + .035, .1, root);
   const beam = put(new T.CylinderGeometry(.42, .42, 1.9, 40, 1, true), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { k: { value: .2 } }, vertexShader: 'varying float h;void main(){h=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float h;uniform float k;void main(){gl_FragColor=vec4(1.,.5,.16,k*pow(1.-h,1.6));}' }), -.78, top + .98, .1, root);
   const spare = makeTrophy(); spare.scale.setScalar(1.5); spare.position.set(-.78, top + .03, .1); root.add(spare);
 
-  let man = null; const cup = makeTrophy(); cup.scale.setScalar(1.15); root.add(cup); const tmp = new T.Vector3();
+  let man = null, job = null; const cup = makeTrophy(); cup.scale.setScalar(1.15); root.add(cup); const tmp = new T.Vector3();
   const n = 170, conf = new T.InstancedMesh(new T.PlaneGeometry(.09, .15), new T.MeshBasicMaterial({ side: T.DoubleSide, toneMapped: false }), n), o = new T.Object3D(), bits = [];
   let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; bits.push({ x: s * 4, vx: -s * (1.2 + rnd() * 4.4), vy: 6 + rnd() * 4.5, vz: .4 + rnd() * 2.8, w: rnd() * 6, d: rnd() * .7, f: 1.1 + rnd() * .7 }); conf.setColorAt(i, new T.Color([0xff7a1a, 0xf6f2ec, 0xffb067, 0x8b95a8][i % 4])); }
@@ -53,18 +52,25 @@ export function makePodium({ paint, signs, font, txt }) {
 
   return {
     root,
-    // estacionamento: do ponto (x0, z0) até a vaga à direita do pódio
-    park(t, x0, z0, dir) {
-      const k = clamp(t / 2.3, 0, 1), e = 1 - (1 - k) ** 2, q = 1 - e, P = [[x0, z0], [x0 + dir.x * 9, z0 + dir.z * 9], [5.5, 13], [5.5, 2.4]], B = [q ** 3, 3 * q * q * e, 3 * q * e * e, e ** 3], D = [q * q, 2 * q * e, e * e];
-      const p = [0, 1].map(j => P.reduce((s, c, i) => s + c[j] * B[i], 0)), d = [0, 1].map(j => D.reduce((s, c, i) => s + (P[i + 1][j] - P[i][j]) * c, 0));
-      return { x: p[0], z: p[1], a: Math.atan2(-d[0], -d[1]), done: k };
+    // estacionamento: uma curva só, da pista até a vaga à direita do pódio, que começa na velocidade em que o carro vem
+    plan(x0, z0, dir, v0) {
+      const far = T.MathUtils.clamp((5.5 - x0) / (dir.x || 1e-3), 5, 40), C = [x0 + dir.x * far, z0 + dir.z * far], P = (x, z) => new T.Vector3(x, 0, z), a = P(x0, z0), b = P(5.5, 2.4), m = P(C[0], Math.max(8, C[1]));
+      const c = new T.CubicBezierCurve3(a, a.clone().lerp(m, .72), b.clone().lerp(P(5.5, m.z), .72), b), L = c.getLength(), v = T.MathUtils.clamp(v0, 7, 20), time = T.MathUtils.clamp(1.2 * L / v, 3, 4.4);
+      return { time, at(t) { const k = clamp(t / time, 0, 1), s = (k ** 3 - 2 * k * k + k) * v * time + (3 * k * k - 2 * k ** 3) * L, q = clamp(s / L, 0, 1), p = c.getPointAt(q), d = c.getTangentAt(q), n = c.getTangentAt(Math.min(1, q + .04)), a = Math.atan2(-d.x, -d.z); return { x: p.x, z: p.z, a, s, steer: Math.atan2(-n.x, -n.z) - a, stop: k > .55 && k < 1 ? 1 : 0 }; } };
     },
-    build() { if (!man) { man = makeDriver(); man.g.scale.setScalar(1.06); root.add(man.g); man.pose(0, 0, 0, 0, 0); } },
+    build(now) {                                      // now: preciso já; sem ele, faz em fatias de poucos milissegundos
+      if (man) return Promise.resolve(); job ||= makeDriver();
+      const run = ms => { const end = performance.now() + ms; let s; do s = job.next(); while (!s.done && performance.now() < end); if (s.done && !man) { man = s.value; man.g.scale.setScalar(1.06); root.add(man.g); man.pose(0, 0, 0, 0, 0); } return !!man; };
+      if (now) { run(1e9); return Promise.resolve(); }
+      return new Promise(ok => { let was = performance.now(); const step = () => { const now = performance.now(), ms = clamp((now - was) * .25, 5, 40); was = now; man || run(ms) ? ok() : setTimeout(step, 12); }; step(); });
+    },
+    // liga tudo por um instante, para a placa de vídeo preparar os materiais antes da hora
+    warm(f) { const was = [man.g, cup, conf].map(o => [o, o.visible]); was.forEach(w => w[0].visible = true); try { f(); } finally { was.forEach(([o, v]) => o.visible = v); } },
     update(t, dt) {
-      this.build(); const w = clamp((t - 2.7) / 3.5, 0, 1), k = w < .12 ? w * w / .24 : w > .86 ? .94 - (1 - w) ** 2 / .28 - .0 : w - .06, d = W * Math.min(1, k / .94), p = way.getPointAt(Math.min(1, d / W)), a = way.getTangentAt(Math.min(1, d / W)), up = part(t, 6.2, 7.1);
-      man.g.visible = t > 2.45; p.y = level(p.x); man.g.position.copy(p);
+      this.build(true); const out = part(t, 2.3, 3.3), w = clamp((t - 2.95) / 3.5, 0, 1), k = w < .12 ? w * w / .24 : w > .86 ? .94 - (1 - w) ** 2 / .28 - .0 : w - .06, d = W * Math.min(1, k / .94), p = way.getPointAt(Math.min(1, d / W)), a = way.getTangentAt(Math.min(1, d / W)), up = part(t, 6.35, 7.35);
+      man.g.visible = t > 2.3; p.y = level(p.x); p.x += (1 - out) * .72; p.z -= (1 - out) * .35; man.g.position.copy(p);
       let want = w >= .93 ? -.1 : Math.atan2(a.x, a.z); while (want - turn > Math.PI) want -= 2 * Math.PI; while (want - turn < -Math.PI) want += 2 * Math.PI; turn += (want - turn) * (dt && Math.abs(t - last) < 1 ? 1 - Math.exp(-dt * 6) : 1); last = t; man.g.rotation.y = turn;
-      const go = part(w, 0, .06) * (1 - part(w, .9, 1)), climb = clamp((level(p.x - .16) - level(p.x + .1)) * 5, 0, 1); man.pose(d, go, up, climb, t);
+      const go = part(w, 0, .06) * (1 - part(w, .9, 1)), climb = clamp((level(p.x - .16) - level(p.x + .1)) * 5, 0, 1); man.pose(d, go, up, climb, t, 1 - part(t, 2.4, 3.35));
       cup.visible = up > .25; if (cup.visible) { man.g.updateWorldMatrix(true, true); cup.position.copy(root.worldToLocal(man.hold.getWorldPosition(tmp))); cup.position.y -= .12; cup.rotation.y = -.1; }
       const party = t > 7 ? Math.sin((t - 7) * 4.6) * .07 * clamp((PARTY - t) / 2, 0, 1) : 0; beam.material.uniforms.k.value = .2 + .16 * part(t, 6.4, 7.4); ring.scale.setScalar(1 + party * .5); spare.rotation.y = t * .7;
       conf.visible = t > 6.8 && t < PARTY;
