@@ -26,7 +26,7 @@ const TrackMap = (function () {
     for (let i = 0; i < a.length; i += 2) { lon += a[i]; lat += a[i + 1]; p[i] = mx(lon / q); p[i + 1] = my(lat / q); }
     return p;
   }
-  const ready = fetch('mapa.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  const ready = fetch('mapa.json' + new URL(document.currentScript.src).search).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     const path = a => { const P = new Path2D(); a.forEach(l => { const p = decode(l, 50); for (let i = 0; i < p.length; i += 2) P[i ? 'lineTo' : 'moveTo'](p[i] * 1e3, p[i + 1] * 1e3); }); return P; };
     world = { land: path(d.land), bord: path(d.bord) };
     for (const [n, g] of Object.entries(d.tracks)) {
