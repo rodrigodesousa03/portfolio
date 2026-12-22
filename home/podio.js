@@ -3,7 +3,7 @@
 import * as T from './three.js';
 import { makeDriver } from './piloto.js';
 
-export const SCENE = 9, PARTY = 15.8;               // segundos até a pose final; fim dos confetes
+export const SCENE = 12, PARTY = 19;               // segundos até a pose final; fim dos confetes
 const clamp = T.MathUtils.clamp, ease = t => t * t * (3 - 2 * t), part = (t, a, b) => ease(clamp((t - a) / (b - a), 0, 1));
 const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .55, ...o });
 const glow = (color, k = 1) => new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(k), toneMapped: false });
@@ -25,7 +25,7 @@ export function makePodium({ paint, signs, font, txt }) {
   const step = (x, w, h) => { put(box(w, h, 1.9), base, x, h / 2, 0, root); put(box(w - .06, .02, 1.84), deck, x, h + .01, 0, root); put(box(w, .035, .03), edge, x, h - .04, .96, root); };
   step(0, 3.2, top); step(-2.6, 2, mid); step(2.6, 2, low);
   put(box(.42, .645, 1.3), base, 1.81, .3225, 0, root); put(box(.42, .035, .03), edge, 1.81, .6, .66, root); put(box(.4, .17, 1.3), base, 3.8, .085, 0, root); put(box(.4, .035, .03), edge, 3.8, .14, .66, root);
-  const face = (w, h, x, y, px, draw) => { const m = new T.MeshBasicMaterial({ toneMapped: false, transparent: true }), o = put(new T.PlaneGeometry(w, h), m, x, y, .962, root); signs.push(() => { m.map?.dispose(); m.map = paint(px, Math.round(px * h / w), draw); m.needsUpdate = true; }); return o; };
+  const face = (w, h, x, y, px, draw) => { const m = new T.MeshBasicMaterial({ toneMapped: false, transparent: true }), o = put(new T.PlaneGeometry(w, h), m, x, y, .962, root); signs.push(() => { m.map?.dispose(); m.map = paint(px, Math.round(px * h / w), draw); m.needsUpdate = true; }); names.push(m); return o; }, names = [];
   const write = (x, s, px, py, size, color, max) => { x.font = `750 ${size}px ${font}`; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, px, py, max); };
   face(3.1, .78, 0, .45, 1240, (x, w, h) => { x.fillStyle = '#11151b'; x.fillRect(0, 0, w, h); x.fillStyle = '#ff7a1a'; x.fillRect(0, 0, w / 2 - 6, h); write(x, txt('you'), w / 4, h / 2 + 8, 150, '#17100a', w / 2 - 70); write(x, 'Rodrigo', w * .75, h / 2 + 8, 150, '#f6f2ec', w / 2 - 70); });
   face(1.9, .34, -2.6, .22, 760, (x, w, h) => write(x, '2', w / 2, h / 2 + 6, 120, '#aab2c0')); face(1.9, .24, 2.6, .15, 760, (x, w, h) => write(x, '3', w / 2, h / 2 + 5, 92, '#aab2c0'));
@@ -46,9 +46,9 @@ export function makePodium({ paint, signs, font, txt }) {
   conf.frustumCulled = false; root.add(conf);
 
   // caminho de quem pilota; a altura acompanha os degraus
-  const way = new T.CatmullRomCurve3([[4.7, 2.9], [4.35, 1.7], [3.85, .75], [3.1, .3], [2.2, .2], [1.4, .15], [.78, .1]].map(p => new T.Vector3(p[0], 0, p[1])), false, 'centripetal'), W = way.getLength();
+  const way = new T.CatmullRomCurve3([[4.35, 2.6], [4.12, 2.95], [3.86, 3.06], [3.72, 2.72], [3.86, 1.9], [3.95, 1.1], [3.66, .5], [3.1, .27], [2.2, .2], [1.4, .15], [.78, .1]].map(p => new T.Vector3(p[0], 0, p[1])), false, 'centripetal'), W = way.getLength();
   const level = x => .17 * part(-x, -4.12, -3.86) + .17 * part(-x, -3.72, -3.46) + .305 * part(-x, -2.16, -1.88) + .305 * part(-x, -1.74, -1.44);
-  let turn = -2, last = -9;
+  let turn = Math.PI, last = -9; const OUT = 2.95, W0 = 5.3, WD = 4.9, SHUT = 6.55, UP0 = 9.9, FUN = 10.3;   // começa a sair, a andar, fecha a porta, ergue o troféu, confetes
 
   return {
     root,
@@ -67,14 +67,20 @@ export function makePodium({ paint, signs, font, txt }) {
     // liga tudo por um instante, para a placa de vídeo preparar os materiais antes da hora
     warm(f) { const was = [man.g, cup, conf].map(o => [o, o.visible]); was.forEach(w => w[0].visible = true); try { f(); } finally { was.forEach(([o, v]) => o.visible = v); } },
     update(t, dt) {
-      this.build(true); const out = part(t, 2.3, 3.3), w = clamp((t - 2.95) / 3.5, 0, 1), k = w < .12 ? w * w / .24 : w > .86 ? .94 - (1 - w) ** 2 / .28 - .0 : w - .06, d = W * Math.min(1, k / .94), p = way.getPointAt(Math.min(1, d / W)), a = way.getTangentAt(Math.min(1, d / W)), up = part(t, 6.35, 7.35);
-      man.g.visible = t > 2.3; p.y = level(p.x); p.x += (1 - out) * .72; p.z -= (1 - out) * .35; man.g.position.copy(p);
-      let want = w >= .93 ? -.1 : Math.atan2(a.x, a.z); while (want - turn > Math.PI) want -= 2 * Math.PI; while (want - turn < -Math.PI) want += 2 * Math.PI; turn += (want - turn) * (dt && Math.abs(t - last) < 1 ? 1 - Math.exp(-dt * 6) : 1); last = t; man.g.rotation.y = turn;
-      const go = part(w, 0, .06) * (1 - part(w, .9, 1)), climb = clamp((level(p.x - .16) - level(p.x + .1)) * 5, 0, 1); man.pose(d, go, up, climb, t, 1 - part(t, 2.4, 3.35));
+      // t: 2,3 = carro parado; a porta abre, quem pilota sai, empurra a porta, dá a volta nela e sobe no pódio
+      this.build(true); const w = clamp((t - W0) / WD, 0, 1), k = w < .1 ? w * w / .2 : w > .88 ? .94 - (1 - w) ** 2 / .24 - .05 * 0 : w - .05, d = W * clamp(k / .94, 0, 1), p = way.getPointAt(d / W), a = way.getTangentAt(d / W), up = part(t, UP0, UP0 + 1), e = t - OUT;
+      man.g.visible = t > 2.3; p.y = level(p.x);
+      let want = w >= .95 ? -.1 : Math.atan2(a.x, a.z); while (want - turn > Math.PI) want -= 2 * Math.PI; while (want - turn < -Math.PI) want += 2 * Math.PI; turn += (want - turn) * (dt && Math.abs(t - last) < 1 ? 1 - Math.exp(-dt * 7) : 1); last = t;
+      const go = part(w, 0, .06) * (1 - part(w, .92, 1)), climb = clamp((level(p.x - .16) - level(p.x + .1)) * 5, 0, 1); man.pose(d, go, up, climb, t);
+      const ew = 1 - part(e, 2.2, 2.6);
+      if (ew > 0) { const q = man.exit(Math.max(0, e), ew); p.x += (5.5 - q.x - p.x) * ew; p.z += (2.4 - q.z - p.z) * ew; if (e < 2.45) turn = Math.PI + q.yaw; }
+      man.push(part(t, SHUT - .35, SHUT) * (1 - part(t, SHUT + .4, SHUT + .75))); man.g.position.copy(p); man.g.rotation.y = turn;
       cup.visible = up > .25; if (cup.visible) { man.g.updateWorldMatrix(true, true); cup.position.copy(root.worldToLocal(man.hold.getWorldPosition(tmp))); cup.position.y -= .12; cup.rotation.y = -.1; }
-      const party = t > 7 ? Math.sin((t - 7) * 4.6) * .07 * clamp((PARTY - t) / 2, 0, 1) : 0; beam.material.uniforms.k.value = .2 + .16 * part(t, 6.4, 7.4); ring.scale.setScalar(1 + party * .5); spare.rotation.y = t * .7;
-      conf.visible = t > 6.8 && t < PARTY;
-      if (conf.visible) { bits.forEach((b, i) => { const q = Math.max(0, t - 6.8 - b.d), f = 1 - Math.exp(-q * 1.5), y = .5 + b.vy * f / 1.5 - b.f * q * .95; o.position.set(b.x + b.vx * f / 1.5 * 1.5 + Math.sin(q * 3 + b.w) * .12, q > 0 ? Math.max(.04, y) : -9, -.4 + b.vz * f); o.rotation.set(y > .05 ? q * 5 + b.w : Math.PI / 2, y > .05 ? q * 3.4 : 0, b.w); o.updateMatrix(); conf.setMatrixAt(i, o.matrix); }); conf.instanceMatrix.needsUpdate = true; }
+      names.forEach(m => m.opacity = part(t, 7.3, 8.9));       // os nomes acendem quando a câmera chega ao pódio
+      const party = t > FUN + .2 ? Math.sin((t - FUN - .2) * 4.6) * .07 * clamp((PARTY - t) / 2, 0, 1) : 0; beam.material.uniforms.k.value = .2 + .16 * part(t, UP0, UP0 + 1); ring.scale.setScalar(1 + party * .5); spare.rotation.y = t * .7;
+      conf.visible = t > FUN && t < PARTY;
+      if (conf.visible) { bits.forEach((b, i) => { const q = Math.max(0, t - FUN - b.d), f = 1 - Math.exp(-q * 1.5), y = .5 + b.vy * f / 1.5 - b.f * q * .95; o.position.set(b.x + b.vx * f / 1.5 * 1.5 + Math.sin(q * 3 + b.w) * .12, q > 0 ? Math.max(.04, y) : -9, -.4 + b.vz * f); o.rotation.set(y > .05 ? q * 5 + b.w : Math.PI / 2, y > .05 ? q * 3.4 : 0, b.w); o.updateMatrix(); conf.setMatrixAt(i, o.matrix); }); conf.instanceMatrix.needsUpdate = true; }
+      return part(t, 2.35, 3.25) * (1 - part(t, SHUT, SHUT + .65));          // quanto a porta está aberta
     },
   };
 }

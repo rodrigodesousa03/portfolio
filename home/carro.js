@@ -56,7 +56,13 @@ export function painted(o, head, body) {                  // tinta com desenho f
 }
 const STRIPE = `float sp=st(.075,ax)*(1.-st(.27,ax));C=mix(C,vec3(.86,.84,.8),sp);`;
 
-export function makeCar(color = 0xff5a08) {
+// porta do lado de quem pilota (+x): o recorte vale para a carroceria e para a cabine
+const DOOR = 'if(ax<.76&&vQ.y<.98&&vO.z>-1.&&vO.z<.45)discard;if((step(.76,vO.x)*step(.285,vO.y)*step(vO.z,.63-(vO.y-.6)*.12)*step(-.42-(vO.y-.6)*.25,vO.z)>.5)==CUT)discard;', DOORC = 'if((step(.0,vO.x)*step(.56,vQ.y)*step(vQ.x+(vQ.y-.74)*.9,.545-max(0.,.70-vQ.y)*1.1)*step(-.38-(vQ.y-.7)*.5,vQ.x)>.5)==CUT)discard;';
+const GLASS = 'if(bx(vec2(vQ.x+(vQ.y-.74)*.9,vQ.y),vec2(-.17,.725),vec2(.69-max(0.,.70-vQ.y)*1.1,.125),.05)>.5)discard;';
+const HX = .9, HZ = .62;                                   // dobradiça
+
+// door: carro com porta que abre (userData.door(0..1)) e interior; sem ele, a carroceria é inteiriça
+export function makeCar(color = 0xff5a08, door = false) {
   const out = new T.Group(), car = new T.Group(); car.rotation.y = Math.PI; out.add(car);
   const black = new T.MeshStandardMaterial({ color: 0x0b0c0f, roughness: .45 }), carbon = new T.MeshPhysicalMaterial({ color: 0x14161a, roughness: .35, clearcoat: .7 }), metal = new T.MeshStandardMaterial({ color: 0xb9bec7, metalness: .9, roughness: .28 }), dark = new T.MeshStandardMaterial({ color: 0x050506, roughness: 1, side: T.DoubleSide });
   const add = (g, m, x = 0, y = 0, z = 0, to = car) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); to.add(o); return o; };
@@ -71,7 +77,14 @@ export function makeCar(color = 0xff5a08) {
   const cols = [...span(-2, 2, 176)];
   const body = loft(rows, cols, ([z, k, dz], a) => { const [x, y] = bodyPoint(z, Math.abs(a), k); return [x * Math.sign(a || 1), y, z + dz, z, Math.abs(a)]; });
   const [hx, hy] = bodyPoint(1.72, .8);
-  add(body, painted({ color }, '', `
+  const swing = new T.Group(), leaf = new T.Group(), inside = new T.Group(); swing.position.set(HX, 0, HZ); leaf.position.set(-HX, 0, -HZ); swing.add(leaf); inside.visible = false; car.add(swing, inside);
+  const two = (g, paint, cut) => {
+    if (!door) return add(g, painted({ color }, '', paint));
+    add(g, painted({ color }, '', cut.replace('CUT', 'true') + paint)); add(g, painted({ color }, '', cut.replace('CUT', 'false') + paint), 0, 0, 0, leaf);
+    const back = c => painted({ color: 0x1c2028, side: T.BackSide, clearcoat: 0, roughness: .8, emissive: 0x07080a }, '', cut.replace('CUT', c) + (c === 'false' && cut === DOORC ? GLASS : ''));
+    add(g, back('true'), 0, 0, 0, inside); const lin = add(g, back('false'), 0, 0, 0, leaf); lin.userData.lining = 1;
+  };
+  two(body, `
     if(ax>.5){float d=min(length(vO.zy-vec2(${FW},${WR})),length(vO.zy-vec2(${RW.toFixed(3)},${WR})));if(d<${ARCH})discard;C=mix(vec3(.012),C,st(${ARCH + .014},d));}
     float topo=1.-st(.98,vQ.y);
     ${STRIPE.replace('sp);', 'sp*topo*step(-2.12,vO.z));')}
@@ -87,7 +100,7 @@ export function makeCar(color = 0xff5a08) {
     K=max(K,la*bx(vec2(vO.z+(vO.y-.55)*.35,vO.y),vec2(-.62,.55),vec2(.09,.13),.06));
     K=max(K,step(vQ.y*0.+vO.y,.235)*step(-1.7,vO.z)*step(vO.z,1.75));
     // linhas de chapa
-    float g=la*max(ln(vO.z-.63+(vO.y-.6)*.12,.0045),ln(vO.z+.42-(vO.y-.6)*.25,.0045))*step(.25,vO.y);
+    float g=la*max(ln(vO.z-.63+(vO.y-.6)*.12,.0045),ln(vO.z+.42+(vO.y-.6)*.25,.0045))*step(.25,vO.y);
     g=max(g,la*ln(vO.y-.285,.004)*step(-.45,vO.z)*step(vO.z,.65));
     g=max(g,topo*step(ax,.6)*ln(vO.z-1.98,.004));g=max(g,topo*step(.95,vO.z)*step(vO.z,1.98)*ln(ax-.6,.004));
     g=max(g,step(vO.z,-1.6)*step(-2.1,vO.z)*ln(ax-.62,.004)*topo);
@@ -111,12 +124,12 @@ export function makeCar(color = 0xff5a08) {
     float dr=on*max(bx(hp,vec2(0.,-lh+.013),vec2(.145,.0055),.005),bx(hp-vec2(0.,hp.x*.2),vec2(.145,0.),vec2(.0055,.034),.005));
     float lp=on*max(1.-st(.0215,length(hp-vec2(-.06,.008))),1.-st(.0245,length(hp-vec2(.045,.011))));
     float ri=on*max(ln(length(hp-vec2(-.06,.008))-.029,.0025),ln(length(hp-vec2(.045,.011))-.033,.0025));C=mix(C,vec3(.22),ri);
-    emi+=vec3(1.,.95,.86)*(dr*2.4+lp*1.7);`));
+    emi+=vec3(1.,.95,.86)*(dr*2.4+lp*1.7);`, DOOR);
 
   // ---- cabine
   const zs = span(-2.0, 1.02, 110), cc = span(-1, 1, 90);
   const wrap = z => .3 * Math.max(0, (z + .1) / 1.12) ** 1.5;
-  add(loft(zs, cc, (z, a) => { const q = Math.abs(a), t = q * Math.PI / 2, e = 2 / 2.75, b = deck(z) - .07, x = cabin(z) * Math.sin(t) ** e; return [x * Math.sign(a || 1), b + Math.max(.0, roof(z) - b) * Math.max(0, Math.cos(t)) ** e, z - wrap(z) * (x / .8) ** 2, z, q]; }), painted({ color }, '', `
+  two(loft(zs, cc, (z, a) => { const q = Math.abs(a), t = q * Math.PI / 2, e = 2 / 2.75, b = deck(z) - .07, x = cabin(z) * Math.sin(t) ** e; return [x * Math.sign(a || 1), b + Math.max(.0, roof(z) - b) * Math.max(0, Math.cos(t)) ** e, z - wrap(z) * (x / .8) ** 2, z, q]; }), `
     float z=vQ.x,q=vQ.y;${STRIPE}
     float pb=bx(vec2(q,z),vec2(0.,.63),vec2(.505-max(0.,.45-z)*.12,.375),.06);
     float jl=bx(vec2(z+(q-.74)*.9,q),vec2(-.17,.725),vec2(.69-max(0.,.70-q)*1.1,.125),.05);
@@ -125,7 +138,7 @@ export function makeCar(color = 0xff5a08) {
     float bo=max(max(bx(vec2(q,z),vec2(0.,.63),vec2(.53-max(0.,.45-z)*.12,.40),.07),bx(vec2(z+(q-.74)*.9,q),vec2(-.17,.725),vec2(.715-max(0.,.70-q)*1.1,.143),.06)),bx(vec2(q,z),vec2(0.,-1.12),vec2(.455+(z+1.12)*.16,.487),.08));
     C=mix(C,vec3(.01),bo);rgh=mix(rgh,.4,bo);C=mix(C,vec3(.012,.016,.022),gl);rgh=mix(rgh,.03,gl);mtl=mix(mtl,.55,gl);
     float lv=vig*step(z,-1.02)*step(.42,fract(z*13.));C=mix(C,vec3(.03,.032,.037),lv);rgh=mix(rgh,.45,lv);mtl=mix(mtl,.1,lv);
-    `));
+    `, DOORC);
 
   // ---- rodas
   const tyreP = [[.2, -.15], [.27, -.153], [.32, -.147], [.341, -.12], [WR, -.08], [WR, .08], [.341, .12], [.32, .147], [.27, .153], [.243, .15], [.243, .1]].map(p => new T.Vector2(...p));
@@ -162,10 +175,38 @@ export function makeCar(color = 0xff5a08) {
   const lip = new T.Shape(); lip.moveTo(-.97, 0); lip.quadraticCurveTo(-.95, .56, -.45, .68); lip.lineTo(.45, .68); lip.quadraticCurveTo(.95, .56, .97, 0); add(new T.ExtrudeGeometry(lip, { depth: .02, bevelEnabled: false, curveSegments: 20 }).rotateX(Math.PI / 2), carbon, 0, .165, 1.66);  // splitter
   for (const s of [-1, 1]) {
     add(B(.07, .02, 1.65), carbon, s * .905, .17, .01);
-    const st = add(B(.26, .02, .035), carbon, s * .85, .925, .5); st.rotation.z = s * .22;
-    const mr = add(new T.SphereGeometry(1, 24, 16), pt, s * .975, .975, .5); mr.scale.set(.095, .062, .075); const mg = add(new T.CircleGeometry(1, 24).rotateY(Math.PI), black, s * .975, .975, .427); mg.scale.set(.08, .05, 1);
+    const at = s > 0 ? leaf : car, st = add(B(.26, .02, .035), carbon, s * .85, .925, .5, at); st.rotation.z = s * .22;
+    const mr = add(new T.SphereGeometry(1, 24, 16), pt, s * .975, .975, .5, at); mr.scale.set(.095, .062, .075); const mg = add(new T.CircleGeometry(1, 24).rotateY(Math.PI), black, s * .975, .975, .427, at); mg.scale.set(.08, .05, 1);
     const cn = add(B(.17, .012, .16), carbon, s * .87, .36, 1.98); cn.rotation.set(-.25, s * .5, 0);
   }
   const rain = add(new T.BoxGeometry(.11, .045, .02), new T.MeshBasicMaterial({ color: new T.Color(3.4, .12, .06), toneMapped: false }), 0, .385, -2.262);
-  out.userData = { wheels, steer, rain }; return out;
+  if (door) interior();
+  out.userData = { wheels, steer, rain, door(k) { if (!door) return; inside.visible = k > .002; swing.rotation.y = -1.12 * k; swing.rotation.z = .07 * k; leaf.children.forEach(o => { if (o.userData.lining) o.visible = k > .002; }); } };
+  out.userData.door(0); return out;
+
+  function interior() {
+    // espessura da porta e do vão: uma faixa que acompanha o recorte
+    const solve = (z, y) => { let a = 1, b = 2; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; bodyPoint(z, m)[1] > y ? a = m : b = m; } return a; };
+    const seam = (f, a0, a1) => span(a0, a1, 22).map(a => { let z = f(.6); for (let i = 0; i < 4; i++) z = f(bodyPoint(z, a)[1]); const [x, y] = bodyPoint(z, a); return [x, y, z]; });
+    const fr = y => .63 - (y - .6) * .12, bk = y => -.42 - (y - .6) * .25, bf = solve(fr(.285), .285), bb = solve(bk(.285), .285), A = seam(fr, bf, .56), D = seam(bk, .56, bb), za = A.at(-1)[2], zd = D[0][2];
+    const top = span(za, zd, 14).slice(1, -1).map(z => { const [x, y] = bodyPoint(z, .56); return [x, y, z]; }), low = span(D.at(-1)[2], A[0][2], 14).slice(1).map(z => { const [x, y] = bodyPoint(z, solve(z, .285)); return [x, y, z]; });
+    const loop = [...A, ...top, ...D, ...low], strip = d => loft(loop, [0, 1], (p, k) => [p[0] - k * d, p[1] - k * .004, p[2], 0, 0]);
+    const rim = new T.MeshStandardMaterial({ color: 0x1b1e25, roughness: .5, side: T.DoubleSide }), grey = new T.MeshStandardMaterial({ color: 0x343a46, roughness: .75, emissive: 0x0d0f14 }), seatM = new T.MeshStandardMaterial({ color: 0x3b414d, roughness: .85, emissive: 0x101216 }), belt = new T.MeshStandardMaterial({ color: 0xff7a1a, roughness: .7, emissive: 0x4a1a00 }), tube = new T.MeshStandardMaterial({ color: 0xaab0ba, metalness: .5, roughness: .4, emissive: 0x15171b });
+    const edge = add(strip(.07), rim, 0, 0, 0, leaf); edge.userData.lining = 1; add(strip(.09), rim, 0, 0, 0, inside);
+    // forro da porta: painel, puxador e apoio
+    const pan = new T.Shape(); [[-.39, .31], [.6, .31], [.58, .78], [-.43, .8]].forEach(([z, y], i) => pan[i ? 'lineTo' : 'moveTo'](z, y));
+    const pg = new T.ExtrudeGeometry(pan, { depth: .012, bevelEnabled: false }).rotateY(-Math.PI / 2);
+    for (const [g, m, x, y, z] of [[pg, grey, .815, 0, 0], [B(.05, .035, .34), tube, .785, .6, .02], [B(.012, .05, .16), belt, .795, .7, -.24]]) add(g, m, x, y, z, leaf).userData.lining = 1;
+    const I = (g, m, x, y, z, rx = 0, rz = 0) => { const o = add(g, m, x, y, z, inside); o.rotation.set(rx, 0, rz); return o; };
+    I(B(1.62, .03, 1.62), rim, 0, .265, .16); I(B(.09, .07, 1.0), carbon, .81, .262, .1);                                // assoalho e soleira
+    I(B(1.5, .17, .24), grey, 0, .73, .72, .25); I(B(.3, .12, .05), rim, .36, .84, .6, .3);                               // painel
+    const wheel = new T.Group(); wheel.position.set(.36, .7, .44); wheel.rotation.x = .38; inside.add(wheel); add(new T.TorusGeometry(.14, .016, 10, 32), seatM, 0, 0, 0, wheel); add(B(.25, .045, .02), grey, 0, 0, 0, wheel); add(B(.03, .025, .024), belt, 0, .14, 0, wheel);
+    add(new T.CylinderGeometry(.02, .02, .3, 10).rotateX(Math.PI / 2), tube, 0, 0, .16, wheel);
+    // banco concha com cintos
+    I(B(.42, .06, .5), seatM, .36, .3, -.12, -.1); for (const s of [-1, 1]) { I(B(.05, .16, .46), seatM, .36 + s * .22, .35, -.14, -.1); I(B(.05, .62, .16), seatM, .36 + s * .22, .66, -.44, -.42); I(B(.04, .2, .16), seatM, .36 + s * .17, 1.0, -.56, -.42); I(B(.045, .5, .012), belt, .36 + s * .075, .68, -.415, -.42); }
+    I(B(.42, .8, .05), seatM, .36, .7, -.48, -.42);
+    // gaiola
+    const pipe = (...p) => I(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q)), false, 'centripetal'), 20, .019, 8), tube, 0, 0, 0);
+    pipe([.7, .3, -.62], [.64, .98, -.6], [.36, 1.12, -.6], [-.36, 1.12, -.6], [-.64, .98, -.6], [-.7, .3, -.62]); pipe([-.7, .35, -.6], [0, .7, -.62], [.62, 1.0, -.6]); pipe([-.62, 1.0, -.58], [-.6, 1.05, .1], [-.7, .8, .62], [-.72, .3, .7]);
+  }
 }

@@ -245,7 +245,7 @@ export function start() {
   const fl = new T.Mesh(new T.PlaneGeometry(12.2, 2.8).rotateX(-Math.PI / 2), M(0xffffff, { map: paint(784, 180, (x, w, h) => flag(x, w, h, 45)) })); fl.position.y = .035; const fg = new T.Group(); fg.add(fl); place(fg, FINISH);
 
   // ---------------------------------------------------------- carro (modelado em carro.js)
-  const car = makeCar(), { wheels, steer } = car.userData;
+  const car = makeCar(undefined, true), { wheels, steer } = car.userData;
   const halos = [];
   for (const x of [-.72, 0, .72]) { const r = new T.Sprite(new T.SpriteMaterial(add(0xff1a08, x ? .55 : .3))); r.position.set(x, .785, 2.36); r.scale.set(x ? 1 : 2.4, .5, 1); car.add(r); halos.push(r); }
   const shadow = new T.Mesh(new T.PlaneGeometry(3.4, 6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: halo, color: 0x000000, transparent: true, opacity: .8, depthWrite: false })); shadow.position.y = .045; car.add(shadow);
@@ -295,10 +295,11 @@ export function start() {
     car.position.lerp(pod.root.localToWorld(new V3(p.x, .02, p.z)), e); podQ.setFromAxisAngle(UP, p.a).premultiply(pod.root.quaternion); car.quaternion.slerp(podQ, e);
     wheels.forEach(w => w.rotation.x += w.userData.dir * p.s / .345); steer.forEach(h => h.rotation.y = (h.position.x < 0 ? Math.PI : 0) + T.MathUtils.clamp(p.steer * 1.6, -.45, .45)); brake += (p.stop * .7 - brake) * go1(dt, 6);
     // câmera: segue em frente na velocidade do carro e assenta diante do pódio, sem parada no meio
-    const h = 1 - sm(T1 - .6, T1 + 4.6), pos = pod.root.localToWorld(wide ? new V3(-3.4 - .2 * h + mx * .8, 1.95 + .3 * h - my * .3, 13 + 4.8 * h) : new V3(-.5 + 2.3 * h, 1.9, 10.2 + 3.6 * h)), to = pod.root.localToWorld(new V3(wide ? -2.2 - .2 * h : .1 + 2.3 * h, wide ? 1.75 : 1.5, 0));
+    // fica perto do carro enquanto a porta abre e só depois acompanha quem pilota até o pódio
+    const m = sm(T1 + 3.1, T1 + 7.6), n = sm(T1 - .4, T1 + 4.4), L = (a, b) => pod.root.localToWorld(new V3(...a).lerp(new V3(...b), m)), pos = wide ? L([1.1 + .3 * n + mx * .4, 1.65 - .08 * n - my * .2, 6.1 - .7 * n], [-3.4 + mx * .8, 1.95 - my * .3, 13]) : L([1.5, 1.6, 6.4 - .5 * n], [-.5, 1.9, 10.2]), to = wide ? L([4.75, .95, 2.3], [-2.2, 1.75, 0]) : L([4.75, .75, 2.3], [.1, 1.5, 0]);
     const k = Math.min(1, ft / T2), k2 = k * k, k3 = k2 * k, at0 = fin.cam.clone().addScaledVector(fin.vel, (k3 - 2 * k2 + k) * T2).lerp(pos, 3 * k2 - 2 * k3);
     const aim = car.position.clone().addScaledVector(UP, 1).lerp(to, sm(.5, T2)); const w = .45 * (1 - Math.exp(-ft / .45)); camQ.setFromAxisAngle(fin.spin.clone().normalize(), fin.spin.length() * w).multiply(fin.rot).slerp(podQ.setFromRotationMatrix(look.lookAt(at0, aim, UP)), sm(0, 1.8));
-    cam.position.lerp(at0, e); cam.quaternion.slerp(camQ, e); pod.update(t, dt);
+    cam.position.lerp(at0, e); cam.quaternion.slerp(camQ, e); car.userData.door(pod.update(t, dt) * e);
   }
   function draw(dt) {
     const f = way(u), x = xw(u), g = way(u + .004); car.position.copy(at(f, x, .02));
@@ -326,7 +327,7 @@ export function start() {
       car.rotateX(T.MathUtils.clamp(brake * .02, -.012, .02)); car.rotateZ(T.MathUtils.clamp(-cv * v * .012, -.035, .035));
     }
     beam.intensity = 260 * (1 - .93 * (inPit(u) ? T.MathUtils.smoothstep((u - PIT) * LEN, PL - 24, PL - 6) : 0));   // farol baixo dentro da garagem
-    if (blend > 0) finale(dt); hud.classList.toggle('podio', blend > 0);
+    if (blend > 0) finale(dt); else car.userData.door(0); hud.classList.toggle('podio', blend > 0);
     trails.forEach(m => { m.material.opacity = fast * .85; m.visible = fast > .03 && !blend; if (!m.visible) return; const p = m.geometry.attributes.position; for (let i = 0; i <= TR; i++) { const w = u - Math.sign(v || 1) * (.0019 + i / TR * .017 * fast), q = at(way(w), xw(w) + m.userData.x, .8); p.setXYZ(i * 2, q.x, q.y - .022, q.z); p.setXYZ(i * 2 + 1, q.x, q.y + .022, q.z); } p.needsUpdate = true; });
     halos.forEach(h => h.material.opacity = (h.scale.x > 2 ? .3 : .5) + Math.max(0, brake) * .5);
     gates.forEach(g => g.m.color.setScalar(T.MathUtils.lerp(.42, 1.12, T.MathUtils.smoothstep(u, g.u - .06, g.u - .025))));

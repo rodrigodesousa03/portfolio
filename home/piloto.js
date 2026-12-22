@@ -142,7 +142,7 @@ export function* makeDriver() {
       l.up.rotation.set(-h, 0, (1 - go) * l.s * .075); l.low.rotation.x = k; l.foot.rotation.set(-f, (1 - go) * l.s * .22, 0);
       const a = h - k + f, y = -L1 * Math.cos(h) - L2 * Math.cos(h - k); return Math.min(y - .09 * Math.cos(a) - .055 * Math.sin(a), y - .09 * Math.cos(a) + .155 * Math.sin(a));
     });
-    const sway = Math.sin(c * 2 * Math.PI), breath = Math.sin(t * 1.7) * (1 - go), cheer = up * Math.sin(t * 4.6) * clamp((14 - t) / 3, 0, 1);
+    const sway = Math.sin(c * 2 * Math.PI), breath = Math.sin(t * 1.7) * (1 - go), cheer = up * Math.sin(t * 4.6) * clamp((17.2 - t) / 3, 0, 1);
     hips.position.y = y0 - .935 - Math.min(...low) + .002; hips.position.x = -.014 * sway * go + .018 * (1 - go); hips.rotation.set(.03 * go, .1 * Math.cos(c * 2 * Math.PI) * go, .03 * sway * go - .03 * (1 - go));
     spine.rotation.set(duck * .55 + .045 * go - .03 * up, -.08 * Math.cos(c * 2 * Math.PI) * go, .03 * (1 - go) - .02 * sway * go); chest.rotation.set(breath * .012 - .05 * up, -.12 * Math.cos(c * 2 * Math.PI) * go, up * .05);
     neck.rotation.set(-duck * .3, .06 * Math.cos(c * 2 * Math.PI) * go, 0); head.rotation.set(-.05 * go - .04 * up, -up * .32, up * .03);
@@ -154,5 +154,34 @@ export function* makeDriver() {
       a.twist.rotation.y = a.s * (cup ? up * -1.2 : lerp(.25, 2.3, up)); a.glove.geometry = up < .3 ? soft : cup ? shut : open;
     });
   }
-  return { g, pose, hold: arms[0].hold };
+  // saída do carro: quadros-chave no espaço do carro (x = para fora, y = altura, z = para a frente), pés resolvidos por cinemática inversa
+  // [tempo, quadril x y z, giro (0 = olhando para a frente, 1 = para fora), inclinação do tronco, pescoço, pé de fora x y z, pé de dentro x y z, braços à frente, cotovelo, abertura]
+  const EXIT = [
+    [0, .36, .31, -.16, 0, -.66, .5, .46, .39, .5, .27, .39, .5, .62, .75, .12],
+    [.4, .37, .32, -.16, .22, -.5, .6, .7, .5, .3, .32, .4, .46, .6, .8, .2],
+    [.75, .42, .35, -.18, .7, .3, .75, .98, .36, .05, .52, .5, .22, .6, .9, .3],
+    [1.05, .5, .4, -.2, 1, .62, .55, 1.07, .13, -.1, .8, .46, -.14, .5, .8, .4],
+    [1.35, .6, .45, -.2, 1, .72, .25, 1.09, .095, -.1, 1.04, .16, -.3, .55, .55, .5],
+    [1.65, .74, .53, -.2, 1, .78, .1, 1.1, .095, -.1, 1.08, .095, -.3, .75, .4, .45],
+    [2.05, 1.0, .76, -.2, 1, .5, -.05, 1.12, .095, -.1, 1.12, .095, -.3, .5, .45, .3],
+    [2.45, 1.15, .955, -.2, 1, .04, 0, 1.15, .095, -.1, 1.15, .095, -.3, .05, .3, .17],
+  ];
+  const spline = (t, i) => { let k = 0; while (k < EXIT.length - 2 && t > EXIT[k + 1][0]) k++; const a = EXIT[k], b = EXIT[k + 1], h = b[0] - a[0], u = clamp((t - a[0]) / h, 0, 1), p = EXIT[k - 1] || a, n = EXIT[k + 2] || b, m0 = k ? (b[i] - p[i]) / (b[0] - p[0]) * h : 0, m1 = k < EXIT.length - 2 ? (n[i] - a[i]) / (n[0] - a[0]) * h : 0, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * a[i] + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * b[i] + (u3 - u2) * m1; };
+  const set = (b, w, x, y, z) => b.quaternion.slerp(q.setFromEuler(eu.set(x, y, z)), w), eu = new T.Euler();
+  // w: quanto da saída vale sobre a pose de andar; devolve onde fica o corpo no espaço do carro
+  function exit(t, w) {
+    const K = EXIT[0].map((_, i) => i ? spline(t, i) : 0), sc = g.scale.x, a = K[4] * Math.PI / 2, F = [Math.sin(a), Math.cos(a)], side = [Math.cos(a), -Math.sin(a)];
+    hips.position.y = lerp(hips.position.y, K[2] / sc + .025, w); hips.position.x *= 1 - w; set(hips, w, K[5] * .25, 0, 0); set(spine, w, K[5] * .4, 0, 0); set(chest, w, K[5] * .35, 0, 0); set(neck, w, -K[5] * .35 + K[6] * .5, 0, 0); set(head, w, -K[5] * .3 + K[6] * .5, 0, 0);
+    legs.forEach((l, i) => {                          // de fora: a perna esquerda (lado +x do corpo) sai primeiro
+      const o = i ? 10 : 7, dx = (K[o] - K[1]) / sc, dz = (K[o + 2] - K[3]) / sc, f = dx * F[0] + dz * F[1], s = dx * side[0] + dz * side[1] - l.s * .092, dn = (K[2] - K[o + 1]) / sc, r = clamp(Math.hypot(f, dn), .2, L1 + L2 - .004);
+      const kn = Math.PI - Math.acos(clamp((L1 * L1 + L2 * L2 - r * r) / (2 * L1 * L2), -1, 1)), h = Math.atan2(f, dn) + Math.acos(clamp((L1 * L1 + r * r - L2 * L2) / (2 * L1 * r), -1, 1)), hp = K[5] * .25;
+      set(l.up, w, -h - hp, 0, clamp(s / r, -.5, .5)); set(l.low, w, kn, 0, 0); set(l.foot, w, h - kn, 0, 0);
+    });
+    arms.forEach(m => { m.c.quaternion.slerp(q.identity(), w); const back = m.s > 0 ? a / 1.57 : 0; set(m.up, w, -K[13] - .45 * back * clamp((2.3 - t) * 2, 0, 1), 0, m.s * (lerp(K[15], .12, back) - REST));   // o braço do lado da lataria vai no joelho
+      m.low.quaternion.slerp(q.setFromAxisAngle(m.fore, -K[14]), w); });
+    return { x: K[1], z: K[3], yaw: a };
+  }
+  // empurra a porta com a mão direita
+  function push(w) { if (w <= 0) return; const m = arms[1]; set(m.up, w, -1.15, 0, m.s * (.32 - REST)); m.low.quaternion.slerp(q.setFromAxisAngle(m.fore, -.3), w); if (w > .4) m.glove.geometry = open; set(chest, w * .8, .08, .18, 0); }
+  return { g, pose, exit, push, hold: arms[0].hold };
 }
