@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="home/home.css" />
+  <link rel="stylesheet" href="home/home.css?v=2212a" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -208,8 +208,10 @@
   </div>
   <div id="bar" aria-hidden="true"></div>
 
-  <script src="components/header.js"></script>
-  <script src="script.js"></script>
-  <script type="module" src="home/principal.js"></script>
+  <!-- versão dos módulos: trocar a cada mudança, senão o navegador usa a cópia guardada por até 4 horas -->
+  <script type="importmap">{"imports":{"./home/volta.js":"./home/volta.js?v=2212a","./home/carro.js":"./home/carro.js?v=2212a","./home/podio.js":"./home/podio.js?v=2212a","./home/piloto.js":"./home/piloto.js?v=2212a","./home/boxes.js":"./home/boxes.js?v=2212a","./home/logos.js":"./home/logos.js?v=2212a"}}</script>
+  <script src="components/header.js?v=2212a"></script>
+  <script src="script.js?v=2212a"></script>
+  <script type="module" src="home/principal.js?v=2212a"></script>
 </body>
 </html>
