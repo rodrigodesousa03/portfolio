@@ -99,12 +99,13 @@ export function makePodium({ paint, signs, font, txt }) {
         man.reach(1, root.localToWorld(look.set(.085, y, -.015)), n, hi); guest.reach(0, root.localToWorld(look.set(-.085, y, .025)), n.clone().negate(), hi);
         const bow = Math.sin(clamp((t - HI - .5) / 1, 0, 1) * Math.PI) * .16; man.nod(bow, 0); guest.nod(bow, 0);
       }
-      const get = part(t, GET - .55, GET - .02) * (1 - part(t, UP0, UP0 + .55)), hug = part(t, UP0 - .1, UP0 + .2), k = part(t, UP0 + .1, UP0 + 1.1), X = root.getWorldQuaternion(new T.Quaternion()), dir = (x, y, z) => new T.Vector3(x, y, z).normalize().applyQuaternion(X), at = (x, y, z) => root.localToWorld(look.set(x, y, z));
+      const get = part(t, GET - .55, GET - .02) * (1 - part(t, UP0, UP0 + .55)), hug = part(t, UP0 - .1, UP0 + .2), X = root.getWorldQuaternion(new T.Quaternion()), dir = (x, y, z) => new T.Vector3(x, y, z).normalize().applyQuaternion(X), at = (x, y, z) => root.localToWorld(look.set(x, y, z));
       for (const [who, s] of [[man, 1], [guest, -1]]) {
         if (get > 0) { who.nod(get * .3, 0); who.reach(0, at(s * (PX - .06), top + PH + .23, PZ - .09), dir(-s * .2, 0, 1), get); }       // mão na haste do troféu
-        if (hug > 0) {                               // braço de dentro: vai para trás do próprio corpo, dá a volta e pousa; um por cima, no ombro, o outro por baixo, nas costas
-          const x = Math.abs(who.g.position.x), over = s > 0, a = (1 - k) ** 2, b = 2 * k * (1 - k), c = k * k, y1 = over ? 1.75 : 1.12, y2 = over ? 1.57 : 1.2, z2 = over ? -.12 : -.19;
-          who.reach(1, at(s * (a * (x - .27) + b * (x - .4) - c * (over ? .4 : .34)), top + a * 1.02 + b * y1 + c * y2, -a * .2 - b * .46 + c * z2), over ? dir(0, -.8, .6) : dir(0, 0, 1), hug, 1, over ? -.35 : .6);
+        if (hug > 0) {                               // braço de dentro: gira solto a partir do ombro, por trás, e pousa; um por cima, no ombro, o outro por baixo, nas costas
+          const over = s > 0, k = over ? part(t, UP0 + .05, UP0 + 1.05) : part(t, UP0 + .3, UP0 + 1.25), S = [s * (Math.abs(who.g.position.x) - .195), top + (over ? 1.5 : 1.47), -.01], E = over ? [-.41, top + 1.56, -.13] : [.28, top + 1.2, -.18], end = E.map((v, i) => v - S[i]), R = Math.hypot(...end);
+          const a = (1 - k) ** 2, b = 2 * k * (1 - k), c = k * k, d = [[-s * .1, -1, -.12], [-s * .62, over ? -.35 : -.75, -.72]], v = end.map((e, i) => a * d[0][i] + b * d[1][i] + c * e / R), n = Math.hypot(...v), r = Math.min(.555, .535 * (1 - c) + R * c);
+          who.reach(1, at(...v.map((q, i) => S[i] + q / n * r)), over ? dir(0, -.8 * c, .6) : dir(0, 0, 1), hug, .8, 1);
         }
       }
       lift(cup, man, 1, t); lift(cup2, guest, -1, t);
