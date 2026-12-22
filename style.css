@@ -282,7 +282,6 @@ html[lang="pt-BR"] .lang-pt, html[lang="en"] .lang-en { background: var(--ink); 
 .career > li:first-child { border-top: 3px solid var(--ink); }
 .career h3 { font-size: 1.5rem; font-weight: 800; }
 .career p { margin-top: 4px; max-width: 30ch; color: var(--text-dim); line-height: 1.4; }
-.career ul li > span:only-child { grid-column: 2; }
 .career ul li { display: grid; grid-template-columns: minmax(0, 1fr) 13em; gap: 0 24px; padding: 4px 0; }
 .career strong { font-weight: 600; }
 .career span { color: var(--text-dim); font-variant-numeric: tabular-nums; }
@@ -441,7 +440,6 @@ html[lang="pt-BR"] .lang-pt, html[lang="en"] .lang-en { background: var(--ink); 
 @media (max-width: 520px) {
   .stack-grid { grid-template-columns: minmax(0, 1fr); }
   .career ul li { grid-template-columns: minmax(0, 1fr); }
-  .career ul li > span:only-child { grid-column: 1; }
   .edu li { grid-template-columns: minmax(0, 1fr); }
   .log pre { font-size: 12px; }
   .project .btn, .actions .btn { width: 100%; }

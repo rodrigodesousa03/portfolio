@@ -34,9 +34,9 @@ const i18nData = {
       j4Date: "abr/2022 a nov/2022", j4Role: "Engenheiro de Software Sênior",
       j5Date: "jul/2021 a abr/2022", j5Role: "Analista Desenvolvedor Sênior",
       j6Date: "ago/2015 a jul/2021", j6Role: "Java Developer",
-      j7Date: "nov/2014 a ago/2015",
-      j8Date: "jan/2014 a nov/2014",
-      j9Date: "ago/2013 a dez/2013"
+      j7Date: "nov/2014 a ago/2015", j7Role: "Desenvolvedor Pleno",
+      j8Date: "jan/2014 a nov/2014", j8Role: "Desenvolvedor Júnior",
+      j9Date: "ago/2013 a dez/2013", j9Role: "Desenvolvedor Júnior"
     },
     empresas: {
       picpay: "Banco digital: conta, cartão, empréstimos e pagamentos",
@@ -137,9 +137,9 @@ const i18nData = {
       j4Date: "Apr 2022 to Nov 2022", j4Role: "Senior Software Engineer",
       j5Date: "Jul 2021 to Apr 2022", j5Role: "Senior Software Engineer",
       j6Date: "Aug 2015 to Jul 2021", j6Role: "Java Developer",
-      j7Date: "Nov 2014 to Aug 2015",
-      j8Date: "Jan 2014 to Nov 2014",
-      j9Date: "Aug 2013 to Dec 2013"
+      j7Date: "Nov 2014 to Aug 2015", j7Role: "Mid-level Developer",
+      j8Date: "Jan 2014 to Nov 2014", j8Role: "Junior Developer",
+      j9Date: "Aug 2013 to Dec 2013", j9Role: "Junior Developer"
     },
     empresas: {
       picpay: "Digital bank: accounts, cards, loans and payments",
