@@ -7,11 +7,9 @@ import { makePodium, SCENE, PARTY } from './podio.js';
 
 
 const txt = k => window.siteText('volta.' + k);
-// carreira, da primeira empresa para a atual: nome, ano de entrada, ano de saída (null = hoje), chave da descrição
-const JOBS = [
-  ['ITag', 2013, 2013, 'itag'], ['DOit', 2014, 2014, 'doit'], ['Scopus', 2014, 2015, 'scopus'], ['DOit', 2015, 2021, 'doit2'],
-  ['Getnet Brasil', 2021, 2022, 'getnet'], ['NAPP', 2022, 2024, 'napp'], ['PicPay', 2024, null, 'picpay'],
-];
+// placas da reta, do trabalho atual para trás: nome, ano de entrada, ano de saída (null = hoje), chave da descrição, chave do cargo
+const FIRST = ['DOit', 'Scopus', 'ITag'];            // as três primeiras empresas dividem a última placa
+const JOBS = [['PicPay', 2024, null, 'picpay', 'r1'], ['NAPP', 2022, 2024, 'napp', 'r2'], ['Getnet Brasil', 2021, 2022, 'getnet', 'r3'], [FIRST, 2013, 2021, 'inicio', 'r4']];
 const years = ([, a, z]) => a === z ? `${a}` : `${a} ${txt('to')} ${z ?? txt('now')}`;
 
 // cada seção do site é um ponto da volta: id, chave do nome no pórtico, número do setor, posição
@@ -211,22 +209,26 @@ export function start() {
   }
   const pod = makePodium({ paint, signs, font: FONT, txt }); place(pod.root, POD); pod.root.translateX(SIDE); pod.root.rotateY(FACE); pod.root.updateMatrixWorld(true);
   setTimeout(() => pod.build().then(() => { const was = pod.root.visible; pod.warm(() => { pod.root.visible = true; R.compile(scene, cam); pod.root.visible = was; }); dirty = true; }), 1200);
-  // placas à beira da pista: por onde passei, da primeira empresa até a atual
+  // placas à beira da pista: por onde passei, da empresa atual até a primeira
   const pics = Object.fromEntries(Object.entries(LOGOS).map(([k, src]) => [k, Object.assign(new Image(), { src })]));
   const boards = [];
   JOBS.forEach((j, i) => {
-    const sd = 1, g = new T.Group(), b = new T.Group(); place(g, .04 + i * .0315); b.position.set(sd * 15.6, 0, 0); b.rotation.y = -sd * .42; b.scale.setScalar(1.32); g.add(b);
+    const sd = 1, g = new T.Group(), b = new T.Group(); place(g, .04 + i * .055); b.position.set(sd * 15.6, 0, 0); b.rotation.y = -sd * .42; b.scale.setScalar(1.32); g.add(b);
     for (const x of [-3, 3]) box(.22, 2.6, .22, M(0x59606c, { metalness: .6, roughness: .45 }), x, 1, -.2, b);
     box(8.7, 4, .24, M(0x20242c), 0, 4, -.14, b);
     const face = new T.Mesh(new T.PlaneGeometry(8.5, 3.8), new T.MeshBasicMaterial({ toneMapped: false, color: 0xd6d6d6 })); face.position.set(0, 4, 0); b.add(face);
-    const img = pics[j[0]];
+    const img = pics[j[0]], mix = Array.isArray(j[0]) && j[0];
     const pt = () => { face.material.map?.dispose(); face.material.map = paint(1020, 456, (x, w, h) => {
       x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#14171d'; x.fillRect(0, 316, w, 140); x.textBaseline = 'middle'; x.textAlign = 'center';
-      if (img?.naturalWidth) { const k = Math.min(720 / img.naturalWidth, 200 / img.naturalHeight); x.drawImage(img, (w - img.naturalWidth * k) / 2, 158 - img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k); }
+      if (mix) mix.forEach((n, m) => {
+        const im = pics[n], cx = w * (m + .5) / 3; if (m) { x.fillStyle = '#c9ced8'; x.fillRect(w * m / 3 - 2, 70, 4, 176); x.fillStyle = '#14171d'; }
+        if (im?.naturalWidth) { const k = Math.min(270 / im.naturalWidth, 150 / im.naturalHeight); x.drawImage(im, cx - im.naturalWidth * k / 2, 158 - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); } else { x.font = `750 82px ${FONT}`; x.fillText(n, cx, 164, 290); }
+      });
+      else if (img?.naturalWidth) { const k = Math.min(720 / img.naturalWidth, 200 / img.naturalHeight); x.drawImage(img, (w - img.naturalWidth * k) / 2, 158 - img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k); }
       else { x.font = `750 190px ${FONT}`; x.fillText(j[0], w / 2, 170); }
-      x.fillStyle = '#f6f2ec'; x.font = `600 48px ${FONT}`; x.textAlign = 'left'; x.fillText(txt('r' + (i + 1)), 32, 388, 640); x.textAlign = 'right'; x.fillStyle = '#ff8a35'; x.fillText(years(j), w - 32, 388, 300);
+      x.fillStyle = '#f6f2ec'; x.font = `600 48px ${FONT}`; x.textAlign = 'left'; x.fillText(txt(j[4]), 32, 388, 640); x.textAlign = 'right'; x.fillStyle = '#ff8a35'; x.fillText(years(j), w - 32, 388, 300);
     }); face.material.needsUpdate = true; };
-    boards.push({ g, face, u: .04 + i * .0315, m: face.material, j, n: i + 1 });
+    boards.push({ g, face, u: .04 + i * .055, m: face.material, j, n: i + 1 });
     signs.push(pt); img?.decode().then(() => { pt(); dirty = true; }, () => {});
   });
   // faixa com todas as empresas no pórtico da Carreira
@@ -234,7 +236,7 @@ export function start() {
   const row = new T.Mesh(new T.PlaneGeometry(18.9, 1.8), new T.MeshBasicMaterial({ toneMapped: false, color: 0xe4e4e4 })); row.position.set(0, 4.5, .03); arches[0].add(row);
   const drawRow = () => { row.material.map?.dispose(); row.material.map = paint(2268, 216, (x, w, h) => {
     x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#14171d'; x.textBaseline = 'middle'; x.font = `700 84px ${FONT}`;
-    const all = [...new Set([...JOBS].reverse().map(j => j[0]))].map(n => { const im = pics[n]; if (!im?.naturalWidth) return { n, w: x.measureText(n).width }; const k = Math.min(330 / im.naturalWidth, 128 / im.naturalHeight); return { im, w: im.naturalWidth * k, h: im.naturalHeight * k }; });
+    const all = JOBS.flatMap(j => j[0]).map(n => { const im = pics[n]; if (!im?.naturalWidth) return { n, w: x.measureText(n).width }; const k = Math.min(330 / im.naturalWidth, 128 / im.naturalHeight); return { im, w: im.naturalWidth * k, h: im.naturalHeight * k }; });
     const gap = (w - all.reduce((a, e) => a + e.w, 0)) / (all.length + 1); let at = gap; for (const e of all) { e.im ? x.drawImage(e.im, at, (h - e.h) / 2, e.w, e.h) : x.fillText(e.n, at, h / 2 + 6); at += e.w + gap; }
   }); row.material.needsUpdate = true; };
   signs.push(drawRow); Promise.allSettled(Object.values(pics).map(i => i.decode())).then(() => { drawRow(); dirty = true; });
@@ -350,7 +352,7 @@ export function start() {
   const leg = document.getElementById('leg'); let shown = -1;
   function show(i) {
     if (i === shown) return; shown = i; leg.classList.toggle('on', i >= 0); boards.forEach((b, k) => b.m.color.setScalar(i < 0 ? .84 : k === i ? 1.08 : .4)); if (i < 0) return;
-    const b = boards[i], n = b.j[0]; leg.innerHTML = `<div class="${still.matches ? '' : 'nova'}"><p class="pl">${LOGOS[n] ? `<img src="${LOGOS[n]}" alt="">` : n}</p><h2>${txt('r' + b.n)}</h2><p class="an">${years(b.j)}</p><p class="e">${window.siteText('empresas.' + b.j[3])}</p><p class="q">${txt('company')} ${b.n} ${txt('of')} ${boards.length}</p></div>`;
+    const b = boards[i], n = b.j[0]; leg.innerHTML = `<div class="${still.matches ? '' : 'nova'}"><p class="pl${Array.isArray(n) ? ' tres' : ''}">${[n].flat().map(m => LOGOS[m] ? `<img src="${LOGOS[m]}" alt="${m}">` : `<span>${m}</span>`).join('')}</p><h2>${txt(b.j[4])}</h2><p class="an">${years(b.j)}</p><p class="e">${window.siteText('empresas.' + b.j[3])}</p><p class="q">${i ? txt('company') + ' ' : txt('here') + ', '}${b.n} ${txt('of')} ${boards.length}</p></div>`;
   }
   const cruise = (k, a = .1) => k < a ? k * k / (2 * a * (1 - a)) : k > 1 - a ? 1 - (1 - k) ** 2 / (2 * a * (1 - a)) : (k - a / 2) / (1 - a);
   function arrive() { const k = drive; drive = null; u = k.to % 1; scrollTo({ top: k.y, behavior: 'instant' }); document.body.classList.remove('dirigindo', 'corte'); show(-1); gas.classList.remove('on'); here = -1; label(); dirty = true; }

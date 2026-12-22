@@ -105,12 +105,13 @@ export function makeCar(color = 0xff5a08) {
     float cant=tr*max(bx(vec2(ax,vO.y),vec2(.71,.785),vec2(.115,.034),.03)-bx(vec2(ax,vO.y),vec2(.7,.785),vec2(.095,.017),.015),0.);
     emi+=vec3(1.,.012,.006)*(max(bar,cant)*1.9);
     // faróis
-    vec2 hp=vec2(ax-${hx.toFixed(3)},vO.z-1.70);hp=vec2(hp.x*.84+hp.y*.54,-hp.x*.54+hp.y*.84);
-    float on=step(1.3,vO.z)*step(.45,ax)*st(.545,vO.y);
-    float hl=on*bx(hp+vec2(0.,hp.x*.25),vec2(0.),vec2(.078,.205),.06);C=mix(C,vec3(.012,.014,.018),hl);rgh=mix(rgh,.04,hl);
-    float dr=on*max(bx(hp+vec2(0.,hp.x*.25),vec2(.052,0.),vec2(.007,.17),.006),bx(hp+vec2(0.,hp.x*.25),vec2(.0,-.165),vec2(.055,.007),.006));
-    float lp=on*max(bx(hp,vec2(-.012,.075),vec2(.026,.034),.02),bx(hp,vec2(-.012,-.035),vec2(.026,.034),.02));
-    emi+=vec3(1.,.95,.86)*(dr*2.2+lp*1.5);`));
+    // desenhados na vista de frente, na quina do para-lama, subindo para fora
+    vec2 hp=vec2(ax-.69,vO.y-.592);hp=vec2(hp.x*.927+hp.y*.375,-hp.x*.375+hp.y*.927);float on=step(1.45,vO.z),lh=.047+.05*hp.x;
+    float hl=on*bx(hp,vec2(0.),vec2(.165,lh),.034);C=mix(C,vec3(.012,.014,.018),hl);rgh=mix(rgh,.04,hl);
+    float dr=on*max(bx(hp,vec2(0.,-lh+.013),vec2(.145,.0055),.005),bx(hp-vec2(0.,hp.x*.2),vec2(.145,0.),vec2(.0055,.034),.005));
+    float lp=on*max(1.-st(.0215,length(hp-vec2(-.06,.008))),1.-st(.0245,length(hp-vec2(.045,.011))));
+    float ri=on*max(ln(length(hp-vec2(-.06,.008))-.029,.0025),ln(length(hp-vec2(.045,.011))-.033,.0025));C=mix(C,vec3(.22),ri);
+    emi+=vec3(1.,.95,.86)*(dr*2.4+lp*1.7);`));
 
   // ---- cabine
   const zs = span(-2.0, 1.02, 110), cc = span(-1, 1, 90);

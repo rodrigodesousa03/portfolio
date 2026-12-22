@@ -60,6 +60,7 @@ const i18nData = {
       j9Role: "Desenvolvedor Júnior"
     },
     empresas: {
+      inicio: "DOit, Scopus e ITag, de desenvolvedor júnior a Java developer",
       picpay: "Banco digital: conta, cartão, empréstimos e pagamentos",
       napp: "Integração de dados para o varejo e shoppings",
       getnet: "Meios de pagamento, do grupo Santander",
@@ -130,7 +131,8 @@ const i18nData = {
       to: "a",
       now: "hoje",
       of: "de",
-      company: "Empresa",
+      company: "Parada",
+      here: "Onde trabalho hoje",
       go: "Acelerar",
       again: "Nova volta",
       until: "até",
@@ -138,13 +140,10 @@ const i18nData = {
       skip: "clique para pular",
       map: "Mapa do site",
       you: "Você",
-      r1: "Desenvolvedor júnior",
-      r2: "Desenvolvedor júnior",
-      r3: "Desenvolvedor pleno",
-      r4: "Java developer",
-      r5: "Desenvolvedor sênior",
-      r6: "Sênior, depois líder técnico",
-      r7: "Sênior, depois especialista"
+      r1: "Especialista, antes sênior",
+      r2: "Líder técnico, antes sênior",
+      r3: "Desenvolvedor sênior",
+      r4: "Onde comecei"
     },
     stack: {
       title: "Stack",
@@ -226,6 +225,7 @@ const i18nData = {
       j9Role: "Junior Developer"
     },
     empresas: {
+      inicio: "DOit, Scopus and ITag, from junior to Java developer",
       picpay: "Digital bank: accounts, cards, loans and payments",
       napp: "Data integration for retail and shopping malls",
       getnet: "Payments company, part of the Santander group",
@@ -296,7 +296,8 @@ const i18nData = {
       to: "to",
       now: "today",
       of: "of",
-      company: "Company",
+      company: "Stop",
+      here: "Where I work today",
       go: "Accelerate",
       again: "New lap",
       until: "to",
@@ -304,13 +305,10 @@ const i18nData = {
       skip: "click to skip",
       map: "Site map",
       you: "You",
-      r1: "Junior developer",
-      r2: "Junior developer",
-      r3: "Mid-level developer",
-      r4: "Java developer",
-      r5: "Senior engineer",
-      r6: "Senior, then tech lead",
-      r7: "Senior, then specialist"
+      r1: "Specialist, previously senior",
+      r2: "Tech lead, previously senior",
+      r3: "Senior engineer",
+      r4: "Where I started"
     },
     stack: {
       title: "Stack",
