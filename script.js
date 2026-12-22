@@ -20,7 +20,7 @@ const i18nData = {
     },
     carreira: {
       title: "Minha carreira, hoje no PicPay",
-      lead: "Entrei no PicPay em 2024 como sênior e fui promovido a especialista em agosto de 2026. Antes, fui líder técnico na NAPP e passei por Getnet Brasil e DOit.",
+      lead: "Entrei no PicPay em 2024 como sênior e fui promovido a especialista em agosto de 2026. Antes, fui líder técnico na NAPP e passei por Getnet Brasil, DOit, Scopus e ITag.",
       cvBtn: "Ver currículo",
       eduTitle: "Formação",
       jobBtn: "Falar sobre uma vaga",
@@ -33,7 +33,18 @@ const i18nData = {
       j3Date: "nov/2022 a ago/2024", j3Role: "Líder Técnico",
       j4Date: "abr/2022 a nov/2022", j4Role: "Engenheiro de Software Sênior",
       j5Date: "jul/2021 a abr/2022", j5Role: "Analista Desenvolvedor Sênior",
-      j6Date: "ago/2015 a jul/2021", j6Role: "Java Developer"
+      j6Date: "ago/2015 a jul/2021", j6Role: "Java Developer",
+      j7Date: "nov/2014 a ago/2015",
+      j8Date: "jan/2014 a nov/2014",
+      j9Date: "ago/2013 a dez/2013"
+    },
+    empresas: {
+      picpay: "Banco digital: conta, cartão, empréstimos e pagamentos",
+      napp: "Integração de dados para o varejo e shoppings",
+      getnet: "Meios de pagamento, do grupo Santander",
+      doit: "Sistemas de gestão on-line, com foco em escritórios de arquitetura",
+      scopus: "Empresa de tecnologia do grupo Bradesco",
+      itag: "Software, leitores e etiquetas de identificação por radiofrequência (RFID)"
     },
     edu: {
       e1: "Pós-graduação em Desenvolvimento e Gestão de Projetos em Fábrica de Software",
@@ -112,7 +123,7 @@ const i18nData = {
     },
     carreira: {
       title: "My career, now at PicPay",
-      lead: "I joined PicPay as a senior engineer in 2024 and was promoted to specialist, the level above senior, in August 2026. Before that, I was a tech lead at NAPP and worked at Getnet Brasil and DOit.",
+      lead: "I joined PicPay as a senior engineer in 2024 and was promoted to specialist, the level above senior, in August 2026. Before that, I was a tech lead at NAPP and worked at Getnet Brasil, DOit, Scopus and ITag.",
       cvBtn: "View résumé",
       eduTitle: "Education",
       jobBtn: "Talk about a role",
@@ -125,7 +136,18 @@ const i18nData = {
       j3Date: "Nov 2022 to Aug 2024", j3Role: "Tech Lead",
       j4Date: "Apr 2022 to Nov 2022", j4Role: "Senior Software Engineer",
       j5Date: "Jul 2021 to Apr 2022", j5Role: "Senior Software Engineer",
-      j6Date: "Aug 2015 to Jul 2021", j6Role: "Java Developer"
+      j6Date: "Aug 2015 to Jul 2021", j6Role: "Java Developer",
+      j7Date: "Nov 2014 to Aug 2015",
+      j8Date: "Jan 2014 to Nov 2014",
+      j9Date: "Aug 2013 to Dec 2013"
+    },
+    empresas: {
+      picpay: "Digital bank: accounts, cards, loans and payments",
+      napp: "Data integration for retail and shopping malls",
+      getnet: "Payments company, part of the Santander group",
+      doit: "Online management systems, mainly for architecture firms",
+      scopus: "Technology company of the Bradesco group",
+      itag: "Software, readers and tags for radio-frequency identification (RFID)"
     },
     edu: {
       e1: "Postgraduate degree in Software Project Development and Management",

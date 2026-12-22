@@ -6,7 +6,7 @@
 .cv-contact { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .cv section { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px 28px; padding: 26px 0; border-bottom: 1px solid var(--line); }
 .cv h2 { font-size: 1.1rem; font-stretch: 100%; letter-spacing: 0; line-height: 1.45; }
-.cv li { display: flex; justify-content: space-between; gap: 4px 24px; line-height: 1.45; }
+.cv li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; line-height: 1.45; }
 .cv li + li, .cv dl div + div { margin-top: 10px; }
 .cv-date { flex: none; color: var(--text-dim); }
 .cv dl div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 0 16px; }
@@ -15,11 +15,12 @@
 
 @media (max-width: 720px) {
   .cv header, .cv section, .cv dl div { grid-template-columns: minmax(0, 1fr); }
-  .cv li { flex-direction: column; }
 }
 
 .cv-contact-btn { margin-top: 32px; }
 .cv dd span { text-transform: lowercase; }
+
+.cv li > p { grid-column: 1 / -1; color: var(--text-dim); font-size: .95rem; }
 
 /* Impressão: fonte comum e blocos simples, para que os leitores automáticos
    de currículo (ATS) extraiam o texto na ordem certa */
@@ -41,6 +42,7 @@
   .cv li { break-inside: avoid; }
   .cv li + li, .cv dl div + div { margin-top: 4px; }
   .cv li > div { display: inline; }
+  .cv li > p { font-size: 9.5pt; }
   .cv-date::before { content: ' | '; }
   .cv dt, .cv dd { display: inline; }
   .cv dt::after { content: ': '; }
