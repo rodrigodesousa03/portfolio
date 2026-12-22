@@ -17,7 +17,7 @@ const driverI18n = {
       btn: 'Falar comigo'
     },
     nav: {
-      career: 'Carreira', projects: 'Projetos', partner: 'Parcerias', driver: 'Piloto', cv: 'Currículo'
+      career: 'Carreira', projects: 'Projetos', tech: 'Tecnologias', contact: 'Contato', driver: 'Piloto', cv: 'Currículo'
     },
     hero: {
       tag: 'Perfil do piloto',
@@ -115,7 +115,7 @@ const driverI18n = {
       btn: 'Get in touch'
     },
     nav: {
-      career: 'Career', projects: 'Projects', partner: 'Work together', driver: 'Driver', cv: 'Résumé'
+      career: 'Career', projects: 'Projects', tech: 'Tech', contact: 'Contact', driver: 'Driver', cv: 'Résumé'
     },
     hero: {
       tag: 'Driver profile',
@@ -667,19 +667,19 @@ function renderChart() {
   if (yearlyChartInstance) { yearlyChartInstance.destroy(); yearlyChartInstance = null; }
 
   const labels = byAno.map(a => a.ano);
-  const ink = cssVar('--ink');
+  const ink = cssVar('--text');
   const textColor = cssVar('--text-dim');
   const lineColor = cssVar('--line');
-  const font = { family: "'Archivo', sans-serif", size: 14 };
+  const font = { family: "'Saira', sans-serif", size: 14 };
 
   yearlyChartInstance = new Chart(canvas.getContext('2d'), {
     type: 'bar',
     data: {
       labels,
       datasets: [
-        { label: t.chart.dsRaces, data: byAno.map(a => a.stats.corridas), backgroundColor: '#8c8c8c' },
-        { label: t.chart.dsPodiums, data: byAno.map(a => a.stats.podios), backgroundColor: '#555555' },
-        { label: t.chart.dsWins, data: byAno.map(a => a.stats.vitorias), backgroundColor: cssVar('--orange'), borderColor: ink, borderWidth: 1 },
+        { label: t.chart.dsRaces, data: byAno.map(a => a.stats.corridas), backgroundColor: '#566073' },
+        { label: t.chart.dsPodiums, data: byAno.map(a => a.stats.podios), backgroundColor: '#a9b2c1' },
+        { label: t.chart.dsWins, data: byAno.map(a => a.stats.vitorias), backgroundColor: cssVar('--orange') },
         { label: t.chart.dsPoles, data: byAno.map(a => a.stats.poles), backgroundColor: ink }
       ]
     },
@@ -688,7 +688,7 @@ function renderChart() {
       maintainAspectRatio: false,
       plugins: {
         legend: { position: 'top', align: 'start', labels: { color: ink, boxWidth: 14, boxHeight: 14, padding: 18, font } },
-        tooltip: { backgroundColor: ink, cornerRadius: 0, padding: 12, titleFont: font, bodyFont: font }
+        tooltip: { backgroundColor: cssVar('--raise'), cornerRadius: 4, padding: 12, titleFont: font, bodyFont: font }
       },
       scales: {
         y: { beginAtZero: true, border: { display: false }, ticks: { color: textColor, precision: 0, font }, grid: { color: lineColor } },

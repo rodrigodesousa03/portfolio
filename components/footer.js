@@ -7,8 +7,8 @@
 
   placeholder.outerHTML = '<footer class="footer">'
     + '<div class="footer-content">'
-    + '<a href="' + basePath + 'index.html" class="logo" aria-label="Rodrigo de Sousa">RdS</a>'
-    + '<p>&copy; <span id="year"></span> Rodrigo de Sousa</p>'
+    + '<a href="' + basePath + 'index.html" class="logo">Rodrigo de Sousa</a>'
+    + '<p>&copy; <span id="year"></span></p>'
     + '<p data-i18n="footer.place">Barueri, S&atilde;o Paulo, Brasil</p>'
     + '</div>'
     + '</footer>';

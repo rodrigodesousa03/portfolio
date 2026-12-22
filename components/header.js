@@ -1,5 +1,5 @@
 // =============================================
-// CABEÇALHO, IDIOMA E MENU — compartilhados por todas as páginas
+// IDIOMA (todas as páginas), CABEÇALHO E MENU (currículo e piloto; a home tem os seus)
 // =============================================
 
 // Idioma: ?lang=en no endereço tem prioridade (serve para enviar o link em inglês),
@@ -48,7 +48,7 @@ window.SiteLang = (function () {
   var cfg = window.siteConfig || {};
   var basePath = cfg.basePath || '';
   var active = cfg.active || '';
-  var home = cfg.page === 'portfolio' ? '' : (basePath + 'index.html');
+  var home = basePath + 'index.html';
 
   function li(href, key, text, isActive) {
     return '<li><a href="' + href + '" data-i18n="' + key + '"' + (isActive ? ' class="active" aria-current="page"' : '') + '>' + text + '</a></li>';
@@ -60,14 +60,15 @@ window.SiteLang = (function () {
   placeholder.outerHTML = '<a class="skip" href="#conteudo">Pular para o conteúdo</a>'
     + '<header class="navbar" id="navbar">'
     + '<nav class="nav-container">'
-    + '<a href="' + home + '#hero" class="logo" aria-label="Rodrigo de Sousa">RdS</a>'
+    + '<a href="' + home + '" class="logo">Rodrigo de Sousa</a>'
     + '<button type="button" class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">'
     + '<span></span><span></span><span></span>'
     + '</button>'
     + '<ul class="nav-links" id="nav-links">'
     + li(home + '#carreira', 'nav.career', 'Carreira')
     + li(home + '#projetos', 'nav.projects', 'Projetos')
-    + li(home + '#parceria', 'nav.partner', 'Parcerias')
+    + li(home + '#tecnologias', 'nav.tech', 'Tecnologias')
+    + li(home + '#contato', 'nav.contact', 'Contato')
     + li(basePath + 'driver/index.html', 'nav.driver', 'Piloto', active === 'driver')
     + li(basePath + 'curriculo/index.html', 'nav.cv', 'Currículo', active === 'cv')
     + '</ul>'

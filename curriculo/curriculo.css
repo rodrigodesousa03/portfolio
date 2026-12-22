@@ -1,6 +1,6 @@
 /* Currículo: na tela segue o site; impresso, cabe em uma folha A4 */
-.cv { max-width: 900px; margin: 0 auto; padding: clamp(36px, 6vw, 72px) var(--gutter); }
-.cv header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; padding-bottom: 24px; border-bottom: 8px solid var(--orange); }
+.cv { max-width: 960px; margin: 0 auto; padding: clamp(36px, 6vw, 72px) var(--gutter); }
+.cv header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; padding-bottom: 24px; border-bottom: 4px solid var(--orange); }
 .cv h1 { font-size: clamp(2.1rem, 5.4vw, 3.6rem); }
 .cv-role { margin-top: 8px; font-size: 1.25rem; font-weight: 700; }
 .cv-contact { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 24px; }
@@ -25,6 +25,7 @@
 /* Impressão: fonte comum e blocos simples, para que os leitores automáticos
    de currículo (ATS) extraiam o texto na ordem certa */
 @media print {
+  :root { color-scheme: light; --paper: #fff; --text: #131313; --text-dim: #555; --line: #999; }
   @page { size: A4; margin: 13mm 16mm; }
   * { letter-spacing: 0 !important; font-stretch: normal !important; }
   html { font-size: 10.5pt; }
