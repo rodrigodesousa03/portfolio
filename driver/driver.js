@@ -21,13 +21,13 @@ const driverI18n = {
     },
     hero: {
       tag: 'Perfil do piloto',
-      since: 'Desde',
+      since: 'Corro em simuladores desde',
       titlesLabel: 'Títulos de Piloto',
       constructorsLabel: 'Títulos de Construtores'
     },
     statsBar: {
       races: 'Corridas', podiums: 'Pódios', wins: 'Vitórias', poles: 'Poles',
-      fastlaps: 'Fast Laps', hattricks: 'Hat-tricks', chelems: 'Chelems', titles: 'Títulos'
+      fastlaps: 'Voltas Mais Rápidas', hattricks: 'Hat-tricks', chelems: 'Chelems', titles: 'Títulos'
     },
     chart: {
       title: 'Performance por Ano', table: 'Ver dados em tabela', year: 'Ano',
@@ -35,6 +35,8 @@ const driverI18n = {
     },
     tabs: {
       sectionTitle: 'Histórico Completo',
+      label: 'Histórico',
+      video: 'Vídeo',
       years: 'Histórico por Ano',
       leagues: 'Campeonatos por Liga',
       circuits: 'Histórico de Circuitos',
@@ -53,8 +55,8 @@ const driverI18n = {
       winRate: 'Taxa de Vitórias',
       top10Rate: 'Taxa de Top 10',
       dnfRate: 'Taxa de Abandono',
-      racesPerPodium: 'Etapas / Pódio',
-      racesPerWin: 'Etapas / Vitória',
+      racesPerPodium: 'Corridas por Pódio',
+      racesPerWin: 'Corridas por Vitória',
       highlightsTitle: 'Destaques',
       bestResult: 'Melhor Resultado',
       podiumStreak: 'Pódios Consecutivos',
@@ -109,7 +111,7 @@ const driverI18n = {
     footer: { place: 'Barueri, São Paulo, Brazil' },
     cta: {
       title: 'Do you run a league or a team?',
-      text: 'I also build systems and websites for virtual racing. Let us talk.',
+      text: 'I also build systems and websites for virtual racing. Let\'s talk.',
       btn: 'Get in touch'
     },
     nav: {
@@ -117,13 +119,13 @@ const driverI18n = {
     },
     hero: {
       tag: 'Driver profile',
-      since: 'Since',
+      since: 'Sim racing since',
       titlesLabel: 'Driver Titles',
-      constructorsLabel: 'Constructors Titles'
+      constructorsLabel: 'Constructors\' Titles'
     },
     statsBar: {
       races: 'Races', podiums: 'Podiums', wins: 'Wins', poles: 'Poles',
-      fastlaps: 'Fast Laps', hattricks: 'Hat-tricks', chelems: 'Grand Chelems', titles: 'Titles'
+      fastlaps: 'Fastest Laps', hattricks: 'Hat-tricks', chelems: 'Grand Chelems', titles: 'Titles'
     },
     chart: {
       title: 'Performance by Year', table: 'View data as a table', year: 'Year',
@@ -131,6 +133,8 @@ const driverI18n = {
     },
     tabs: {
       sectionTitle: 'Complete History',
+      label: 'History',
+      video: 'Video',
       years: 'History by Year',
       leagues: 'Championships by League',
       circuits: 'Circuit History',
@@ -149,20 +153,20 @@ const driverI18n = {
       winRate: 'Win Rate',
       top10Rate: 'Top 10 Rate',
       dnfRate: 'DNF Rate',
-      racesPerPodium: 'Races / Podium',
-      racesPerWin: 'Races / Win',
+      racesPerPodium: 'Races per Podium',
+      racesPerWin: 'Races per Win',
       highlightsTitle: 'Highlights',
       bestResult: 'Best Result',
       podiumStreak: 'Consecutive Podiums',
       winStreak: 'Win Streak',
       circuitsWon: 'Circuits Won',
-      leaguesWithTitle: 'Leagues with Title',
+      leaguesWithTitle: 'Leagues with a Title',
       noHighlights: 'No highlights available',
       teamStartTitle: 'Team & Starting Grid',
       avgStart: 'Average Start',
       avgGain: 'Average Positions Gained',
       bestStart: 'Best Start',
-      biggestGain: 'Biggest Positions Gain',
+      biggestGain: 'Most Positions Gained',
       simuladorTitle: 'By Simulator'
     },
     popover: {
@@ -340,7 +344,7 @@ function popoverRaceListHtml(rows) {
     ${rows.map(r => `<li>
       <span class="driver-popover-pos ${posClassFor(r)}">${esc(DriverData.formatPosition(r))}</span>
       <span class="driver-popover-item-main">${esc(r['Pista'])}</span>
-      <span class="driver-popover-item-sub">${esc(r['Data'])}</span>
+      <span class="driver-popover-item-sub">${esc(fmtDate(r['Data']))}</span>
     </li>`).join('')}
   </ul>`;
 }
@@ -354,9 +358,26 @@ function popoverTextListHtml(items) {
 
 // Item de sidebar (label + valor) com popover opcional. `popover` já vem
 // pronto (via popoverHtml) ou null/undefined pra um item sem explicação.
+const SPELLING = {
+  'Brasilia': 'Brasília', 'Goiania': 'Goiânia', 'Guapore': 'Guaporé', 'Taruma': 'Tarumã',
+  'Velo Citta': 'Velo Città', 'Jacarepagua': 'Jacarepaguá', 'Cordoba': 'Córdoba',
+  'Nurburgring': 'Nürburgring', 'Hockenhein': 'Hockenheim', 'Hermanos Rodriguez': 'Hermanos Rodríguez',
+  'Campeonatos Classicos': 'Campeonatos Clássicos'
+};
+
+// 17/01/18 é ambíguo em inglês: vira 17 Jan 2018
+function fmtDate(value) {
+  const date = SiteLang.get() === 'en' && DriverData.parseDatePtBR(value);
+  return date ? date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : value;
+}
+
+function fmtNumber(value) {
+  return SiteLang.get() === 'pt' ? String(value).replace(/(\d)\.(\d)/, '$1,$2') : String(value);
+}
+
 function statItemHtml(label, value, popover) {
   const inner = `<span class="driver-highlight-label">${esc(label)}</span>
-    <span class="driver-highlight-value">${esc(String(value))}</span>`;
+    <span class="driver-highlight-value">${esc(fmtNumber(value))}</span>`;
   if (!popover) return `<div class="driver-highlight-item">${inner}</div>`;
   return `<div class="driver-has-popover">
     <button type="button" class="driver-highlight-item" aria-expanded="false">${inner}</button>
@@ -610,6 +631,7 @@ if (filterClearBtnEl) {
     filters = { ano: '', liga: '', simulador: '' };
     renderFilterBar();
     onFiltersChanged();
+    document.getElementById('filterAno').focus();
   });
 }
 
@@ -629,6 +651,11 @@ function renderChartTable() {
 function renderChart() {
   const canvas = document.getElementById('yearlyChart');
   if (!canvas) return;
+  const empty = !byAno.length;
+  canvas.parentElement.hidden = empty;
+  document.getElementById('chartData').hidden = empty;
+  document.getElementById('chartEmpty').hidden = !empty;
+  if (empty) return;
   renderChartTable();
   // Sem a biblioteca do gráfico, a tabela fica aberta no lugar dele
   if (typeof Chart === 'undefined') {
@@ -693,7 +720,7 @@ function renderTimeline() {
       <li><button type="button" class="driver-timeline-marker" data-row-idx="${idx}">
         <span class="driver-timeline-dot">${milestoneIcon(m)}</span>
         <span>
-          <span class="driver-timeline-date">${esc(m.race['Data'])}</span>
+          <span class="driver-timeline-date">${esc(fmtDate(m.race['Data']))}</span>
           <span class="driver-timeline-label">${esc(label)}</span>
           <span class="driver-timeline-track-name">${esc(m.race['Pista'])}</span>
         </span>
@@ -764,7 +791,8 @@ function renderAnosTab() {
   if (!byAno.length) { container.innerHTML = `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`; return; }
 
   const anosDesc = [...byAno].reverse();
-  container.innerHTML = anosDesc.map(anoItem => {
+  const legend = ['wins', 'podiums', 'poles', 'fastlaps'].map(k => `<span>${icon(k)} ${esc(t.statsBar[k])}</span>`).join('');
+  container.innerHTML = `<p class="driver-legend">${legend}</p>` + anosDesc.map(anoItem => {
     const temporadas = DriverData.computeByTemporada(anoItem.rows);
     const s = anoItem.stats;
     const badges = titleBadgesFor(s);
@@ -999,7 +1027,7 @@ function raceResultHtml(row) {
     </div>`;
 }
 
-function buildVideoHtml(link) {
+function buildVideoHtml(link, videoTitle) {
   const embed = toYouTubeEmbed(link);
   if (!embed) {
     return `<div class="driver-race-modal-no-video">
@@ -1007,7 +1035,7 @@ function buildVideoHtml(link) {
     </div>`;
   }
   return `<div class="driver-race-modal-video-container">
-    <iframe src="${embed}" title="race video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <iframe src="${embed}" title="${esc(videoTitle)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
   </div>`;
 }
 
@@ -1015,13 +1043,13 @@ function openRaceModal(row) {
   if (!row) return;
   const badges = withIcons(DriverData.badgesForRace(row));
   const categoria = row['Categoria'] ? ` • ${esc(row['Categoria'])}` : '';
-  const dataHora = [row['Data'], row['Hora']].filter(Boolean).map(esc).join(` ${t.modal.at} `);
+  const dataHora = [fmtDate(row['Data']), row['Hora']].filter(Boolean).map(esc).join(` ${t.modal.at} `);
 
   openDialog(esc(row['Pista']), `
     <div class="driver-modal-subtitle">${esc(row['Liga'])}${categoria} • ${esc(row['Temporada'])} • ${esc(row['Ano'])}${dataHora ? ' • ' + dataHora : ''}</div>
     ${raceResultHtml(row)}
     ${badges ? `<div class="driver-race-modal-badges">${badges}</div>` : ''}
-    ${buildVideoHtml(row['Transmissão'])}`, 'driver-race-modal');
+    ${buildVideoHtml(row['Transmissão'], `${t.tabs.video}: ${row['Pista']}`)}`, 'driver-race-modal');
 }
 
 // ---------------------------------------------
@@ -1067,6 +1095,11 @@ async function init() {
   try {
     const data = await DriverData.loadDriverData();
     etapas = data.etapas;
+    // Grafia correta só na exibição; o CSV fica como está
+    etapas.forEach(r => {
+      r['Pista'] = SPELLING[r['Pista']] || r['Pista'];
+      r['Liga'] = SPELLING[r['Liga']] || r['Liga'];
+    });
 
     const anos = etapas.map(r => parseInt(r['Ano'], 10)).filter(n => !isNaN(n));
     careerStartYear = anos.length ? Math.min(...anos) : null;
@@ -1084,6 +1117,11 @@ async function init() {
       el.dataset.i18n = 'tabs.error';
       el.textContent = t.tabs.error;
     });
+    // Sem dados, nada de gráfico vazio nem de zeros clicáveis
+    document.querySelector('.driver-chart-card').hidden = true;
+    document.getElementById('chartData').hidden = true;
+    document.getElementById('chartEmpty').hidden = false;
+    document.querySelectorAll('.driver-filter-bar select, [data-stat]').forEach(el => { el.disabled = true; });
   }
 }
 
@@ -1098,7 +1136,20 @@ function applyTranslations() {
   });
   SiteLang.apply();
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
-  if (dataLoaded) { renderFilterBar(); renderAll(); }
+  document.querySelector('.driver-tabs').setAttribute('aria-label', t.tabs.label);
+  if (!dataLoaded) return;
+  // Trocar o idioma não fecha o que o visitante já abriu
+  const items = () => [...document.querySelectorAll('.driver-acc-item')];
+  const wasOpen = items().map(el => el.classList.contains('open'));
+  const showedAll = document.getElementById('tabCircuitos').children.length > 0 && !document.getElementById('showAllCircuits');
+  renderFilterBar();
+  renderAll();
+  items().forEach((el, i) => {
+    el.classList.toggle('open', !!wasOpen[i]);
+    el.querySelector('[data-acc-toggle]').setAttribute('aria-expanded', String(!!wasOpen[i]));
+  });
+  const showAll = document.getElementById('showAllCircuits');
+  if (showedAll && showAll) { showAll.nextElementSibling.hidden = false; showAll.remove(); }
 }
 
 const langToggleBtn = document.getElementById('lang-toggle');

@@ -190,6 +190,8 @@
 .driver-acc-header:hover { background: var(--mist); }
 .driver-acc-header-left { flex: 1; }
 .driver-acc-meta { display: block; }
+.driver-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 16px 0; color: var(--text-dim); }
+.driver-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .driver-show-all { margin-top: 24px; cursor: pointer; background: none; }
 .driver-acc-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-weight: 800; font-stretch: 115%; font-size: 1.3rem; line-height: 1.2; }
 .driver-acc-meta { font-size: .95rem; color: var(--text-dim); }
@@ -403,4 +405,8 @@
   .driver-race-item { padding: 9px 4px; }
   .driver-sidebar { grid-template-columns: minmax(0, 1fr); }
   .driver-modal { padding: 20px 16px; }
+}
+
+@media (max-width: 389px) {
+  .driver-tabs { grid-template-columns: minmax(0, 1fr); }
 }

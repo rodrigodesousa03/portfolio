@@ -5,7 +5,6 @@
    ============================================ */
 :root {
   --orange:   #f5760f;
-  --orange-2: #dd6202;
   --ink:      #131313;
   --ink-2:    #232323;
   --paper:    #ffffff;
@@ -273,7 +272,7 @@ html[lang="pt-BR"] .lang-pt, html[lang="en"] .lang-en { background: var(--ink); 
 }
 .career-strip span:first-child { clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
 .career-strip span:last-child { margin-right: 0; clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%); background: var(--orange); color: var(--ink); }
-.career-strip span:nth-child(2) { background: #c9c9c9; color: var(--ink); }
+.career-strip span:nth-child(2) { min-width: 108px; background: #c9c9c9; color: var(--ink); }
 
 .career > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 6px 32px; padding: 20px 0; border-top: 1px solid var(--line); }
 .career > li:first-child { border-top: 3px solid var(--ink); }
@@ -315,7 +314,9 @@ html[lang="pt-BR"] .lang-pt, html[lang="en"] .lang-en { background: var(--ink); 
 .visual figcaption { margin-top: 12px; font-size: .85rem; }
 .visual-results figcaption { color: var(--on-ink-dim); }
 
-.visual-grip { display: grid; align-content: center; gap: 14px; padding: clamp(24px, 3.4vw, 48px); background: #c9c9c9; }
+.visual-grip { display: grid; align-content: center; gap: 16px; padding: clamp(22px, 4vw, 48px); background: #c9c9c9; }
+.visual-grip figcaption { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.visual-grip dl { display: grid; gap: 8px; }
 .visual-grip div { display: flex; align-items: baseline; gap: 16px; }
 .visual-grip dt, .pilot dt { font-weight: 800; font-stretch: 125%; font-size: clamp(2.4rem, 4.8vw, 4.2rem); line-height: .95; letter-spacing: -.04em; }
 .visual-grip dd { font-size: 1.15rem; font-weight: 600; }
@@ -334,6 +335,9 @@ html[lang="pt-BR"] .lang-pt, html[lang="en"] .lang-en { background: var(--ink); 
 /* ============================================
    PARCERIA E CONTATO
    ============================================ */
+.intro-email { margin-top: 14px; font-weight: 600; }
+.stack-github { margin-top: 40px; border-color: #fff; }
+.stack-github:hover { background: #fff; color: var(--ink); }
 .proof { margin-bottom: clamp(32px, 4vw, 48px); }
 .proof h3 { font-size: 1.25rem; margin-bottom: 14px; }
 .proof ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px clamp(16px, 3vw, 40px); }
@@ -417,7 +421,7 @@ html[lang="pt-BR"] .lang-pt, html[lang="en"] .lang-en { background: var(--ink); 
   .pilot dd { max-width: none; }
   .stack-grid { gap: 20px; margin-top: 32px; }
   .stack-grid ul { display: flex; flex-wrap: wrap; gap: 0 18px; }
-  .visual-grip { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: space-between; }
+  .visual-grip dl { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: space-between; }
   .visual-grip div { display: block; }
   .visual-grip dt { font-size: 2.1rem; }
   .visual-grip dd { font-size: 1rem; line-height: 1.3; margin-top: 4px; }

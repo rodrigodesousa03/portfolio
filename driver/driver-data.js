@@ -299,6 +299,7 @@
   function normalizeSimulador(nome) {
     const n = String(nome || '').trim();
     if (n.toLowerCase() === 'iracing') return 'iRacing';
+    if (n.toLowerCase() === 'rfactor 2') return 'rFactor 2';
     return n;
   }
 

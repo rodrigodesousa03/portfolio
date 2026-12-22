@@ -27,8 +27,8 @@
     <div class="hero-inner">
       <h1>Rodrigo de Sousa</h1>
       <p class="hero-headline" data-i18n="hero.headline">Engenheiro de software especialista em backend, com Go e Java.</p>
-      <p class="hero-sub" data-i18n="hero.sub">Trabalho no PicPay desde 2024 e programo há mais de 10 anos. Fora do trabalho, crio sistemas e sites para o automobilismo virtual.</p>
-      <p class="hero-ask" id="hero-ask" data-i18n="hero.doors">O que traz você aqui?</p>
+      <p class="hero-sub" data-i18n="hero.sub">Trabalho no PicPay desde 2024 e tenho mais de 10 anos de experiência em backend. Fora do trabalho, crio sistemas e sites para o automobilismo virtual.</p>
+      <p class="hero-ask" id="hero-ask" data-i18n="hero.doors">O que te traz aqui?</p>
     </div>
     <nav class="doors" aria-labelledby="hero-ask">
       <a href="#carreira" class="door door-1">
@@ -65,8 +65,9 @@
           <div class="actions">
             <a href="curriculo/index.html" class="btn btn-primary" data-i18n="carreira.cvBtn">Ver currículo</a>
             <a href="https://www.linkedin.com/in/rodrigodesousa03" target="_blank" rel="noopener" class="btn">LinkedIn</a>
-            <a data-subject="carreira.jobSubject" href="mailto:rdsousa91@gmail.com" class="btn" data-i18n="carreira.jobBtn">Falar sobre uma vaga</a>
+            <a data-subject="carreira.jobSubject" data-body="carreira.jobBody" href="mailto:rdsousa91@gmail.com" class="btn" data-i18n="carreira.jobBtn">Falar sobre uma vaga</a>
           </div>
+          <p class="intro-email">rdsousa91@gmail.com</p>
         </div>
       </div>
       <div class="career-strip" aria-hidden="true">
@@ -129,7 +130,7 @@
   <section class="section section-mist" id="projetos">
     <div class="container">
       <div class="intro">
-        <h2 data-i18n="projetos.title">O que construo fora do trabalho</h2>
+        <h2 data-i18n="projetos.title">O que crio fora do trabalho</h2>
         <p data-i18n="projetos.lead">Corro em simuladores desde 2018, e meus projetos pessoais giram em torno do automobilismo virtual.</p>
       </div>
 
@@ -137,7 +138,7 @@
         <div class="project-text">
           <h3>Race Hub</h3>
           <p data-i18n="projetos.hubDesc">O sistema por trás do site da Wiselaps, clube de automobilismo virtual. Reúne pilotos, campeonatos, corridas e estatísticas em um só lugar.</p>
-          <p class="project-tags">Go, REST API, backend</p>
+          <p class="project-tags">Go, Next.js, REST API</p>
           <a href="https://wiselaps.com" target="_blank" rel="noopener" class="btn" data-i18n="projetos.hubBtn">Ver o Race Hub na Wiselaps</a>
         </div>
         <div class="visual visual-hub">
@@ -177,11 +178,14 @@ Name=C  Laps=15  Time=1475.859</pre>
           <p class="project-tags">HTML, CSS, JavaScript</p>
           <a href="https://gripracing.com.br/" target="_blank" rel="noopener" class="btn" data-i18n="projetos.visitSite">Visitar site</a>
         </div>
-        <dl class="visual visual-grip">
+        <figure class="visual visual-grip">
+          <figcaption data-i18n="projetos.gripNote">Números da equipe</figcaption>
+          <dl>
           <div><dt>311</dt><dd data-i18n="projetos.grip1">pilotos</dd></div>
           <div><dt>169</dt><dd data-i18n="projetos.grip2">títulos</dd></div>
           <div><dt>18</dt><dd data-i18n="projetos.grip3">anos de história</dd></div>
         </dl>
+        </figure>
       </article>
     </div>
   </section>
@@ -191,7 +195,7 @@ Name=C  Laps=15  Time=1475.859</pre>
       <div class="stack-main">
         <h2 data-i18n="stack.title">Stack</h2>
         <p class="stack-langs">Go, Java</p>
-        <p data-i18n="stack.mainDesc">Java com Spring Boot, e Go, em APIs REST e microsserviços.</p>
+        <p data-i18n="stack.mainDesc">Go e Java (com Spring Boot) em APIs REST e microsserviços.</p>
       </div>
       <div class="stack-grid">
         <div>
@@ -215,6 +219,7 @@ Name=C  Laps=15  Time=1475.859</pre>
           <ul><li>Python</li><li>Maven</li><li>Git</li></ul>
         </div>
       </div>
+      <a href="https://github.com/rodrigodesousa03" target="_blank" rel="noopener" class="btn stack-github" data-i18n="stack.github">Ver meu GitHub</a>
     </div>
   </section>
 
@@ -223,10 +228,10 @@ Name=C  Laps=15  Time=1475.859</pre>
     <div class="container">
       <div class="intro">
         <h2 data-i18n="parceria.title">Vamos conversar sobre o seu projeto?</h2>
-        <p data-i18n="parceria.lead">Tem um projeto, um problema para resolver ou uma ideia? Escolha o assunto e me conte em poucas linhas.</p>
+        <p data-i18n="parceria.lead">Escolha um assunto abaixo. Seu e-mail abre com três perguntas curtas para você responder.</p>
       </div>
       <div class="proof">
-        <h3 data-i18n="parceria.proof">O que já fiz nessa linha</h3>
+        <h3 data-i18n="parceria.proof">Projetos que já fiz</h3>
         <ul>
           <li><a href="#race-hub">Race Hub</a><p data-i18n="parceria.proof1">Site com pilotos, campeonatos, resultados e estatísticas de uma liga.</p></li>
           <li><a href="#race-results">Race Results</a><p data-i18n="parceria.proof2">Programa que lê o arquivo do simulador e monta o resultado da corrida.</p></li>
@@ -249,7 +254,7 @@ Name=C  Laps=15  Time=1475.859</pre>
       </ul>
       <div class="contact" id="contato">
         <p data-i18n="parceria.or">Se o seu e-mail não abrir, use o endereço:</p>
-        <a href="mailto:rdsousa91@gmail.com">rdsousa91@gmail.com</a>
+        <a href="mailto:rdsousa91@gmail.com" id="emailAddress">rdsousa91@gmail.com</a>
         <button type="button" class="btn" id="copyEmail" data-i18n="parceria.copy">Copiar e-mail</button>
         <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rdsousa91@gmail.com" target="_blank" rel="noopener" data-i18n="parceria.gmail">Abrir no Gmail</a>
         <a href="https://www.linkedin.com/in/rodrigodesousa03" target="_blank" rel="noopener">LinkedIn</a>

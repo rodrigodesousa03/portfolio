@@ -7,7 +7,8 @@
 window.SiteLang = (function () {
   function valid(v) { return v === 'pt' || v === 'en' ? v : null; }
   function read() { try { return valid(localStorage.getItem('lang')); } catch (e) { return null; } }
-  function save(v) { try { localStorage.setItem('lang', v); } catch (e) { /* armazenamento bloqueado */ } }
+  var stored = true;
+  function save(v) { try { localStorage.setItem('lang', v); } catch (e) { stored = false; } }
 
   var fromUrl = valid(new URLSearchParams(location.search).get('lang'));
   var current = fromUrl || read() || 'pt';
@@ -30,6 +31,14 @@ window.SiteLang = (function () {
       var pt = current === 'pt';
       document.documentElement.lang = pt ? 'pt-BR' : 'en';
       document.getElementById('lang-toggle').setAttribute('aria-label', pt ? 'PT EN, mudar para inglês' : 'PT EN, switch to Portuguese');
+      // Sem armazenamento, o idioma segue nos links entre as páginas
+      if (!stored) {
+        document.querySelectorAll('a[href*="index.html"], a[href=""]').forEach(function (a) {
+          var url = new URL(a.href);
+          url.searchParams.set('lang', current);
+          a.href = url.href;
+        });
+      }
       document.querySelector('.skip').textContent = pt ? 'Pular para o conteúdo' : 'Skip to content';
     }
   };
@@ -52,9 +61,6 @@ window.SiteLang = (function () {
     + '<header class="navbar" id="navbar">'
     + '<nav class="nav-container">'
     + '<a href="' + home + '#hero" class="logo" aria-label="Rodrigo de Sousa">RdS</a>'
-    + '<button type="button" class="lang-toggle" id="lang-toggle">'
-    + '<span class="lang-pt">PT</span><span class="lang-en">EN</span>'
-    + '</button>'
     + '<button type="button" class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">'
     + '<span></span><span></span><span></span>'
     + '</button>'
@@ -65,6 +71,9 @@ window.SiteLang = (function () {
     + li(basePath + 'driver/index.html', 'nav.driver', 'Piloto', active === 'driver')
     + li(basePath + 'curriculo/index.html', 'nav.cv', 'Currículo', active === 'cv')
     + '</ul>'
+    + '<button type="button" class="lang-toggle" id="lang-toggle">'
+    + '<span class="lang-pt">PT</span><span class="lang-en">EN</span>'
+    + '</button>'
     + '</nav>'
     + '</header>';
 
@@ -85,9 +94,9 @@ window.SiteLang = (function () {
   }
 
   button.addEventListener('click', function () { setMenu(!links.classList.contains('open')); });
-  links.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  navbar.addEventListener('click', function (e) { if (e.target.closest('a') && links.classList.contains('open')) setMenu(false); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && links.classList.contains('open')) { setMenu(false); button.focus(); }
   });
-  window.matchMedia('(min-width: 1001px)').addEventListener('change', function () { setMenu(false); });
+  window.matchMedia('(min-width: 1001px)').addEventListener('change', function () { if (links.classList.contains('open')) setMenu(false); });
 })();

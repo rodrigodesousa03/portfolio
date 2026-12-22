@@ -18,6 +18,9 @@
   .cv li { flex-direction: column; }
 }
 
+.cv-contact-btn { margin-top: 32px; }
+.cv dd span { text-transform: lowercase; }
+
 /* Impressão: fonte comum e blocos simples, para que os leitores automáticos
    de currículo (ATS) extraiam o texto na ordem certa */
 @media print {

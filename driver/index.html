@@ -77,7 +77,7 @@
         </button>
         <button type="button" class="driver-stat-card" data-stat="fastlaps">
           <div class="driver-stat-value" id="statFastLaps">-</div>
-          <div class="driver-stat-label"><span data-icon="fastlaps" aria-hidden="true"></span><span data-i18n="statsBar.fastlaps">Fast Laps</span></div>
+          <div class="driver-stat-label"><span data-icon="fastlaps" aria-hidden="true"></span><span data-i18n="statsBar.fastlaps">Voltas Mais Rápidas</span></div>
         </button>
         <button type="button" class="driver-stat-card" data-stat="hattricks">
           <div class="driver-stat-value" id="statHatTricks">-</div>
@@ -102,6 +102,7 @@
       <div class="driver-chart-card">
         <canvas id="yearlyChart" role="img"></canvas>
       </div>
+      <p class="driver-loading-text" id="chartEmpty" data-i18n="tabs.noData" hidden>Nenhum dado disponível</p>
       <details class="chart-data" id="chartData">
         <summary data-i18n="chart.table">Ver dados em tabela</summary>
         <table id="chartTable"></table>

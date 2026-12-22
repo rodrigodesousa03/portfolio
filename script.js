@@ -12,8 +12,8 @@ const i18nData = {
     nav: { career: "Carreira", projects: "Projetos", partner: "Parcerias", driver: "Piloto", cv: "Currículo" },
     hero: {
       headline: "Engenheiro de software especialista em backend, com Go e Java.",
-      sub: "Trabalho no PicPay desde 2024 e programo há mais de 10 anos. Fora do trabalho, crio sistemas e sites para o automobilismo virtual.",
-      doors: "O que traz você aqui?",
+      sub: "Trabalho no PicPay desde 2024 e tenho mais de 10 anos de experiência em backend. Fora do trabalho, crio sistemas e sites para o automobilismo virtual.",
+      doors: "O que te traz aqui?",
       d1: "Estou recrutando", d1sub: "Cargo atual, trajetória, formação e currículo",
       d2: "Sou de tecnologia", d2sub: "Meus projetos e a stack que uso",
       d3: "Quero uma parceria", d3sub: "O que já fiz, no que posso ajudar e como falar comigo"
@@ -24,7 +24,8 @@ const i18nData = {
       cvBtn: "Ver currículo",
       eduTitle: "Formação",
       jobBtn: "Falar sobre uma vaga",
-      jobSubject: "Vaga para Rodrigo de Sousa"
+      jobSubject: "Vaga para Rodrigo de Sousa",
+      jobBody: "Oi, Rodrigo.\n\nEmpresa:\n\nVaga:\n\nModelo de trabalho e local:\n"
     },
     jobs: {
       j1Date: "ago/2026 a hoje", j1Role: "Engenheiro de Software Especialista",
@@ -39,13 +40,14 @@ const i18nData = {
       e2: "Bacharelado em Sistemas de Informação"
     },
     projetos: {
-      title: "O que construo fora do trabalho",
+      title: "O que crio fora do trabalho",
       lead: "Corro em simuladores desde 2018, e meus projetos pessoais giram em torno do automobilismo virtual.",
       hubDesc: "O sistema por trás do site da Wiselaps, clube de automobilismo virtual. Reúne pilotos, campeonatos, corridas e estatísticas em um só lugar.",
       hubAlt: "Página inicial da Wiselaps, com os números do clube e a próxima corrida",
       resDesc: "Depois da corrida, o simulador gera um arquivo difícil de ler. Este programa transforma esse arquivo em uma tabela de resultados. Funciona com iRacing, Assetto Corsa, Automobilista, rFactor e outros, e já teve 37 versões publicadas.",
       resLog: "Log do simulador", resOut: "Resultado formatado", resNote: "Exemplo ilustrativo", resDriver: "Piloto",
       gripDesc: "Site oficial da equipe de automobilismo virtual pela qual corro, com a história dela desde 2008.",
+      gripNote: "Números da equipe",
       grip1: "pilotos", grip2: "títulos", grip3: "anos de história",
       visitSite: "Visitar site", viewGithub: "Ver código no GitHub",
       hubBtn: "Ver o Race Hub na Wiselaps",
@@ -53,18 +55,19 @@ const i18nData = {
     },
     stack: {
       title: "Stack",
-      main: "Principais", mainDesc: "Java com Spring Boot, e Go, em APIs REST e microsserviços.",
+      main: "Principais", mainDesc: "Go e Java (com Spring Boot) em APIs REST e microsserviços.",
+      github: "Ver meu GitHub",
       data: "Dados", msg: "Mensageria", ops: "Entrega e operação", quality: "Qualidade", other: "Também uso",
       tests: "Testes automatizados"
     },
     parceria: {
       title: "Vamos conversar sobre o seu projeto?",
-      lead: "Tem um projeto, um problema para resolver ou uma ideia? Escolha o assunto e me conte em poucas linhas.",
+      lead: "Escolha um assunto abaixo. Seu e-mail abre com três perguntas curtas para você responder.",
       p1: "Um sistema ou site para minha liga ou equipe", p1sub: "Resultados, campeonatos, estatísticas, história da equipe",
       p2: "Um sistema ou site para outra ideia", p2sub: "Do zero ou a partir de algo que já existe",
       p3: "Ajuda com um problema técnico", p3sub: "Sistema lento, integração entre sistemas, decisões de arquitetura",
       or: "Se o seu e-mail não abrir, use o endereço:",
-      proof: "O que já fiz nessa linha",
+      proof: "Projetos que já fiz",
       proof1: "Site com pilotos, campeonatos, resultados e estatísticas de uma liga.",
       proof2: "Programa que lê o arquivo do simulador e monta o resultado da corrida.",
       proof3: "Site da minha equipe, com a história dela desde 2008.",
@@ -74,6 +77,7 @@ const i18nData = {
       body: "Oi, Rodrigo.\n\nO que eu preciso:\n\nPara quem é:\n\nPrazo, se houver:\n",
       copy: "Copiar e-mail",
       copied: "E-mail copiado",
+      copyFail: "Copie o endereço selecionado",
       gmail: "Abrir no Gmail"
     },
     piloto: {
@@ -85,8 +89,8 @@ const i18nData = {
       print: "Baixar currículo em PDF", role: "Engenheiro de Software Especialista",
       summaryTitle: "Resumo", expTitle: "Experiência", projTitle: "Projetos pessoais",
       summary: "Engenheiro de software especialista no PicPay, promovido em agosto de 2026, com mais de 10 anos de experiência em backend. Trabalho com Go, Java e Spring Boot em microsserviços e APIs REST, com mensageria (Kafka, SQS, SNS) e bancos relacionais e não relacionais. Fui líder técnico na NAPP de 2022 a 2024.",
-      hub: "Sistema de gerenciamento e exibição de resultados de corridas virtuais. Go, REST API.",
-      res: "Ferramenta que transforma logs de simuladores em resultados formatados. Java, 37 releases.",
+      hub: "Sistema de gerenciamento e exibição de resultados de corridas virtuais. Go, Next.js, REST API.",
+      res: "Ferramenta que transforma logs de simuladores em resultados formatados. Java, 37 versões publicadas.",
       grip: "Site oficial da equipe Grip Racing. HTML, CSS e JavaScript.",
       place: "Barueri, São Paulo, Brasil"
     }
@@ -100,7 +104,7 @@ const i18nData = {
     nav: { career: "Career", projects: "Projects", partner: "Work together", driver: "Driver", cv: "Résumé" },
     hero: {
       headline: "Specialist backend engineer, working with Go and Java.",
-      sub: "I have been at PicPay since 2024 and have over 10 years of experience. Outside work, I build systems and websites for virtual racing.",
+      sub: "I have been at PicPay since 2024 and have over 10 years of backend experience. Outside work, I build systems and websites for virtual racing.",
       doors: "What brings you here?",
       d1: "I'm recruiting", d1sub: "Current role, career, education and résumé",
       d2: "I work in tech", d2sub: "My projects and the stack I use",
@@ -108,11 +112,12 @@ const i18nData = {
     },
     carreira: {
       title: "My career, now at PicPay",
-      lead: "I joined PicPay in 2024 at senior level and was promoted to specialist in August 2026. Before that, I was a tech lead at NAPP and worked at Getnet Brasil and DOit.",
+      lead: "I joined PicPay as a senior engineer in 2024 and was promoted to specialist, the level above senior, in August 2026. Before that, I was a tech lead at NAPP and worked at Getnet Brasil and DOit.",
       cvBtn: "View résumé",
       eduTitle: "Education",
       jobBtn: "Talk about a role",
-      jobSubject: "Role for Rodrigo de Sousa"
+      jobSubject: "Role for Rodrigo de Sousa",
+      jobBody: "Hi Rodrigo,\n\nCompany:\n\nRole:\n\nWork model and location:\n"
     },
     jobs: {
       j1Date: "Aug 2026 to present", j1Role: "Specialist Software Engineer",
@@ -134,6 +139,7 @@ const i18nData = {
       resDesc: "After a race, the simulator leaves behind a file that is hard to read. This program turns it into a results table. It works with iRacing, Assetto Corsa, Automobilista, rFactor and others, and has had 37 releases.",
       resLog: "Simulator log", resOut: "Formatted result", resNote: "Illustrative example", resDriver: "Driver",
       gripDesc: "Official website of the virtual racing team I drive for, with its history since 2008.",
+      gripNote: "Team figures",
       grip1: "drivers", grip2: "titles", grip3: "years of history",
       visitSite: "Visit site", viewGithub: "View code on GitHub",
       hubBtn: "See Race Hub on Wiselaps",
@@ -141,18 +147,19 @@ const i18nData = {
     },
     stack: {
       title: "Stack",
-      main: "Main", mainDesc: "Java with Spring Boot, and Go, in REST APIs and microservices.",
+      main: "Main", mainDesc: "Go and Java (with Spring Boot) for REST APIs and microservices.",
+      github: "See my GitHub",
       data: "Data", msg: "Messaging", ops: "Delivery and operations", quality: "Quality", other: "I also use",
       tests: "Automated testing"
     },
     parceria: {
       title: "Want to talk about your project?",
-      lead: "Got a project, a problem to solve or an idea? Pick a subject and tell me about it in a few lines.",
+      lead: "Pick a subject below. Your email app opens with three short questions for you to answer.",
       p1: "A system or site for my league or team", p1sub: "Results, championships, statistics, team history",
       p2: "A system or site for another idea", p2sub: "From scratch or building on what you have",
       p3: "Help with a technical problem", p3sub: "Slow systems, integrations, architecture decisions",
       or: "If your email app does not open, use the address:",
-      proof: "Things I have already built",
+      proof: "Projects I have built",
       proof1: "A site with a league's drivers, championships, results and statistics.",
       proof2: "A program that reads the simulator's file and builds the race results.",
       proof3: "My team's website, with its history since 2008.",
@@ -162,10 +169,11 @@ const i18nData = {
       body: "Hi Rodrigo,\n\nWhat I need:\n\nWho it is for:\n\nDeadline, if any:\n",
       copy: "Copy email",
       copied: "Email copied",
+      copyFail: "Copy the selected address",
       gmail: "Open in Gmail"
     },
     piloto: {
-      title: "I am also a virtual racing driver", races: "races", wins: "wins", titles: "driver titles",
+      title: "I'm also a virtual racing driver", races: "races", wins: "wins", titles: "driver titles",
       btn: "See my full record",
       teamTitles: "constructors' titles"
     },
@@ -173,7 +181,7 @@ const i18nData = {
       print: "Download résumé (PDF)", role: "Specialist Software Engineer",
       summaryTitle: "Summary", expTitle: "Experience", projTitle: "Personal projects",
       summary: "Specialist software engineer at PicPay, promoted in August 2026, with more than 10 years of backend experience. I work with Go, Java and Spring Boot on microservices and REST APIs, with messaging (Kafka, SQS, SNS) and relational and non-relational databases. Tech lead at NAPP from 2022 to 2024.",
-      hub: "System for managing and displaying virtual racing results. Go, REST API.",
+      hub: "System for managing and displaying virtual racing results. Go, Next.js, REST API.",
       res: "Tool that turns simulator logs into formatted results. Java, 37 releases.",
       grip: "Official website of the Grip Racing team. HTML, CSS and JavaScript.",
       place: "Barueri, São Paulo, Brazil"
@@ -243,11 +251,13 @@ if (copyBtn) {
   copyBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(EMAIL);
+      copyBtn.textContent = text('parceria.copied');
     } catch (e) {
-      return; // sem permissão: o endereço continua visível ao lado
+      // Sem permissão para copiar: deixa o endereço selecionado
+      getSelection().selectAllChildren(document.getElementById('emailAddress'));
+      copyBtn.textContent = text('parceria.copyFail');
     }
-    copyBtn.textContent = text('parceria.copied');
-    document.getElementById('copyStatus').textContent = text('parceria.copied');
+    document.getElementById('copyStatus').textContent = copyBtn.textContent;
     clearTimeout(copyTimer);
     copyTimer = setTimeout(() => {
       copyBtn.textContent = text('parceria.copy');
