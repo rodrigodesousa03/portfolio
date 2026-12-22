@@ -41,15 +41,14 @@ const i18nData = {
     projetos: {
       title: "O que construo fora do trabalho",
       lead: "Corro em simuladores desde 2018, e meus projetos pessoais giram em torno do automobilismo virtual.",
-      hubDesc: "Reúne os resultados de uma liga virtual em um só lugar: pilotos, campeonatos, corridas e estatísticas.",
+      hubDesc: "O sistema por trás do site da Wiselaps, clube de automobilismo virtual. Reúne pilotos, campeonatos, corridas e estatísticas em um só lugar.",
+      hubAlt: "Página inicial da Wiselaps, com os números do clube e a próxima corrida",
       resDesc: "Depois da corrida, o simulador gera um arquivo difícil de ler. Este programa transforma esse arquivo em uma tabela de resultados. Funciona com iRacing, Assetto Corsa, Automobilista, rFactor e outros, e já teve 37 versões publicadas.",
       resLog: "Log do simulador", resOut: "Resultado formatado", resNote: "Exemplo ilustrativo", resDriver: "Piloto",
       gripDesc: "Site oficial da equipe de automobilismo virtual pela qual corro, com a história dela desde 2008.",
       grip1: "pilotos", grip2: "títulos", grip3: "anos de história",
       visitSite: "Visitar site", viewGithub: "Ver código no GitHub",
-      hubBtn: "Ver o Race Hub no Wiselaps",
-      hubOut: "Classificação do campeonato",
-      points: "pontos",
+      hubBtn: "Ver o Race Hub na Wiselaps",
       releases: "Ver versões publicadas"
     },
     stack: {
@@ -130,15 +129,14 @@ const i18nData = {
     projetos: {
       title: "What I build outside work",
       lead: "I have raced in simulators since 2018, and my personal projects revolve around virtual motorsport.",
-      hubDesc: "Brings a virtual league's results together in one place: drivers, championships, races and statistics.",
+      hubDesc: "The system behind the website of Wiselaps, a virtual racing club. It brings drivers, championships, races and statistics together in one place.",
+      hubAlt: "Wiselaps home page, showing the club's numbers and the next race",
       resDesc: "After a race, the simulator leaves behind a file that is hard to read. This program turns it into a results table. It works with iRacing, Assetto Corsa, Automobilista, rFactor and others, and has had 37 releases.",
       resLog: "Simulator log", resOut: "Formatted result", resNote: "Illustrative example", resDriver: "Driver",
       gripDesc: "Official website of the virtual racing team I drive for, with its history since 2008.",
       grip1: "drivers", grip2: "titles", grip3: "years of history",
       visitSite: "Visit site", viewGithub: "View code on GitHub",
       hubBtn: "See Race Hub on Wiselaps",
-      hubOut: "Championship standings",
-      points: "points",
       releases: "See releases"
     },
     stack: {
@@ -195,6 +193,7 @@ function applyTranslations() {
     const val = text(el.dataset.i18n);
     if (val !== null) el.textContent = val;
   });
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = text(el.dataset.i18nAlt); });
   // Assunto e corpo do e-mail acompanham o idioma
   document.querySelectorAll('[data-subject]').forEach(el => {
     const body = el.dataset.body ? '&body=' + encodeURIComponent(text(el.dataset.body).replace(/\n/g, '\r\n')) : '';

@@ -302,11 +302,8 @@ html[lang="pt-BR"] .lang-pt, html[lang="en"] .lang-en { background: var(--ink); 
 .project { scroll-margin-top: calc(var(--nav-h) + 20px); }
 .visual { min-height: 340px; }
 
-.visual-hub { display: grid; align-content: center; padding: clamp(20px, 3vw, 40px); background: var(--orange); }
-.visual-hub .sheet { margin: 0; border-top-color: var(--ink); }
-.visual-hub .sheet li { position: relative; border: 0; padding: 9px 12px; margin-top: 6px; background: linear-gradient(90deg, #dedede calc(var(--w) * .8), #f4f4f4 0); }
-.visual-hub .sheet li:first-child { background: var(--ink); color: #fff; }
-.sheet-head { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+.visual-hub { display: grid; align-content: center; padding: clamp(16px, 2.4vw, 32px); background: var(--orange); }
+.visual-hub img { display: block; width: 100%; height: auto; }
 
 .visual-results { display: grid; align-content: center; background: var(--ink); color: #fff; padding: clamp(20px, 3vw, 40px); font-size: .95rem; }
 .visual-results .log > span, .visual-results .sheet > span { font-weight: 600; }
