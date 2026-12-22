@@ -97,6 +97,27 @@
     </div>
   </section>
 
+  <!-- PISTAS -->
+  <section class="section section-mist mapa" id="mapa">
+    <div class="container">
+      <h2 class="section-title" data-i18n="map.title">As pistas onde corri</h2>
+      <p class="mapa-intro" data-i18n="tabs.loading">Carregando...</p>
+      <div class="mapa-regioes" role="group" aria-label="Regiões do mapa"></div>
+      <div class="mapa-corpo">
+        <div class="mapa-tela">
+          <canvas role="img" aria-label="Mapa-múndi com o traçado das pistas"></canvas>
+          <div class="mapa-dica" hidden></div>
+          <div class="mapa-zoom">
+            <button type="button" data-zoom="1" aria-label="Aproximar">+</button>
+            <button type="button" data-zoom="-1" aria-label="Afastar">−</button>
+          </div>
+          <p class="mapa-fonte"><span data-i18n="map.source">Traçados:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
+        </div>
+        <div class="mapa-painel"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- GRÁFICO -->
   <section class="section">
     <div class="container">
@@ -160,15 +181,11 @@
       <div class="driver-tabs" role="tablist" aria-label="Histórico">
         <button type="button" class="driver-tab-btn active" id="tabBtnAnos" role="tab" aria-selected="true" aria-controls="tabAnos" data-i18n="tabs.years">Histórico por Ano</button>
         <button type="button" class="driver-tab-btn" id="tabBtnLigas" role="tab" aria-selected="false" aria-controls="tabLigas" tabindex="-1" data-i18n="tabs.leagues">Campeonatos por Liga</button>
-        <button type="button" class="driver-tab-btn" id="tabBtnCircuitos" role="tab" aria-selected="false" aria-controls="tabCircuitos" tabindex="-1" data-i18n="tabs.circuits">Histórico de Circuitos</button>
       </div>
       <div id="tabAnos" class="driver-tab-panel active" role="tabpanel" aria-labelledby="tabBtnAnos">
         <p class="driver-loading-text" data-i18n="tabs.loading">Carregando...</p>
       </div>
       <div id="tabLigas" class="driver-tab-panel" role="tabpanel" aria-labelledby="tabBtnLigas">
-        <p class="driver-loading-text" data-i18n="tabs.loading">Carregando...</p>
-      </div>
-      <div id="tabCircuitos" class="driver-tab-panel" role="tabpanel" aria-labelledby="tabBtnCircuitos">
         <p class="driver-loading-text" data-i18n="tabs.loading">Carregando...</p>
       </div>
     </div>
@@ -192,6 +209,7 @@
   <script src="../components/footer.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="driver-data.js"></script>
+  <script src="mapa.js"></script>
   <script src="driver.js"></script>
 </body>
 </html>

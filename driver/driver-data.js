@@ -99,12 +99,6 @@
 
   // ---- Loading ----
 
-  // NOTA: "Top 3 Por Circuito" já foi lido direto de estatisticas-circuitos.csv,
-  // mas o export gviz (usado por update-data.ps1) espalha/embaralha esse
-  // mini-painel de 4 linhas ao exportar CSV — não é um formato estável pra
-  // depender. Em vez disso, computamos o Top 3 por Circuito a partir do
-  // próprio agrupamento por Pista feito com base em Etapas.csv (computeByCircuito),
-  // que é sempre confiável. Ver computeTop3Circuitos() abaixo.
   async function loadDriverData() {
     const etapasTxt = await fetch(((window.siteConfig || {}).basePath || '') + 'data/estatisticas-etapas.csv').then(r => {
       if (!r.ok) throw new Error('CSV: HTTP ' + r.status);
@@ -363,25 +357,6 @@
     };
   }
 
-  function computeTop3Circuitos(byCircuitoList) {
-    function top3(getter) {
-      return [...byCircuitoList]
-        .filter(c => getter(c.stats) > 0)
-        .sort((a, b) => getter(b.stats) - getter(a.stats))
-        .slice(0, 3)
-        .map(c => ({ pista: c.pista, valor: getter(c.stats) }));
-    }
-    return [
-      { label: 'Corridas', circuitos: top3(s => s.corridas) },
-      { label: 'Pódios', circuitos: top3(s => s.podios) },
-      { label: 'Vitórias', circuitos: top3(s => s.vitorias) },
-      { label: 'Poles', circuitos: top3(s => s.poles) },
-      { label: 'Fast Laps', circuitos: top3(s => s.fastLaps) },
-      { label: 'Hattricks', circuitos: top3(s => s.hatTricks) },
-      { label: 'Abandonos', circuitos: top3(s => s.abandonos) }
-    ].filter(cat => cat.circuitos.length > 0);
-  }
-
   function computeMilestones(etapas) {
     const cronologico = sortByDateAsc(etapas);
     const milestones = [];
@@ -430,7 +405,6 @@
     computeByEquipe,
     computeBySimulador,
     normalizeSimulador,
-    computeTop3Circuitos,
     computeStartStats,
     computeMilestones,
     filterByStatType,

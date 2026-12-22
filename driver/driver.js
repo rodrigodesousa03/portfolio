@@ -39,16 +39,21 @@ const driverI18n = {
       video: 'Vídeo',
       years: 'Histórico por Ano',
       leagues: 'Campeonatos por Liga',
-      circuits: 'Histórico de Circuitos',
       loading: 'Carregando...',
       noData: 'Nenhum dado disponível',
       error: 'Não foi possível carregar os dados. Tente recarregar a página.',
-      showAll: 'Mostrar todos os circuitos',
       seasonSingular: 'temporada', seasonPlural: 'temporadas',
       raceSingular: 'corrida', racePlural: 'corridas',
       championshipSingular: 'campeonato', championshipPlural: 'campeonatos'
     },
-    circuitsTab: { top3Title: 'Top 3 por Circuito', dnf: 'Abandonos' },
+    map: {
+      title: 'As pistas onde corri',
+      intro: (n, c) => `${n} ${n === 1 ? 'pista' : 'pistas'} em ${c} ${c === 1 ? 'país' : 'países'}, no simulador. Escolha uma para chegar perto e ver as corridas.`,
+      regionsLabel: 'Regiões do mapa', canvas: 'Mapa-múndi com o traçado das pistas. A lista ao lado traz as mesmas pistas.',
+      regions: { world: 'Mundo', br: 'Brasil', eu: 'Europa', na: 'América do Norte', as: 'Ásia e Oceania' },
+      sizeBy: 'Ordenar por', dnf: 'Abandonos', best: 'Melhor chegada', ord: () => 'º', all: 'Todas as pistas', also: 'No mesmo lugar:',
+      noPlace: 'Pista fictícia', noShape: 'Traçado não disponível.', prev: 'Anterior', next: 'Próxima', zoomIn: 'Aproximar', zoomOut: 'Afastar', source: 'Traçados atuais:'
+    },
     sidebar: {
       advancedTitle: 'Estatísticas Avançadas',
       podiumRate: 'Taxa de Pódios',
@@ -137,16 +142,21 @@ const driverI18n = {
       video: 'Video',
       years: 'History by Year',
       leagues: 'Championships by League',
-      circuits: 'Circuit History',
       loading: 'Loading...',
       noData: 'No data available',
       error: 'The data could not be loaded. Try reloading the page.',
-      showAll: 'Show all circuits',
       seasonSingular: 'season', seasonPlural: 'seasons',
       raceSingular: 'race', racePlural: 'races',
       championshipSingular: 'championship', championshipPlural: 'championships'
     },
-    circuitsTab: { top3Title: 'Top 3 by Circuit', dnf: 'Retirements' },
+    map: {
+      title: 'Tracks I have raced',
+      intro: (n, c) => `${n} ${n === 1 ? 'track' : 'tracks'} in ${c} ${c === 1 ? 'country' : 'countries'}, all in the simulator. Pick one to zoom in and see the races.`,
+      regionsLabel: 'Map regions', canvas: 'World map with the outline of each track. The list next to it has the same tracks.',
+      regions: { world: 'World', br: 'Brazil', eu: 'Europe', na: 'North America', as: 'Asia and Oceania' },
+      sizeBy: 'Sort by', dnf: 'Retirements', best: 'Best finish', ord: n => ['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th', all: 'All tracks', also: 'Same venue:',
+      noPlace: 'Fictional track', noShape: 'Outline not available.', prev: 'Previous', next: 'Next', zoomIn: 'Zoom in', zoomOut: 'Zoom out', source: 'Current layouts:'
+    },
     sidebar: {
       advancedTitle: 'Advanced Stats',
       podiumRate: 'Podium Rate',
@@ -275,7 +285,6 @@ function withIcons(str) {
 // STATE
 // ---------------------------------------------
 let etapas = [];
-let top3Circuitos = [];
 let dataLoaded = false;
 let careerStartYear = null;
 
@@ -844,48 +853,10 @@ function renderLigasTab() {
 }
 
 // ---------------------------------------------
-// RENDER — TAB: HISTÓRICO DE CIRCUITOS
+// RENDER — MAPA DAS PISTAS
 // ---------------------------------------------
-const CIRCUITS_SHOWN = 10;
-
-// Rótulos fixos em português vindos da camada de dados
-const TOP3_LABELS = {
-  'Corridas': () => t.statsBar.races, 'Pódios': () => t.statsBar.podiums, 'Vitórias': () => t.statsBar.wins,
-  'Poles': () => t.statsBar.poles, 'Fast Laps': () => t.statsBar.fastlaps, 'Hattricks': () => t.statsBar.hattricks,
-  'Abandonos': () => t.circuitsTab.dnf
-};
-
-function renderCircuitosTab() {
-  const container = document.getElementById('tabCircuitos');
-  if (!container) return;
-  if (!byCircuito.length) { container.innerHTML = `<p class="driver-loading-text">${esc(t.tabs.noData)}</p>`; return; }
-
-  const top3Html = (top3Circuitos || []).map(cat => `
-    <div class="driver-top3-card">
-      <div class="driver-top3-label">${esc(TOP3_LABELS[cat.label] ? TOP3_LABELS[cat.label]() : cat.label)}</div>
-      <ul class="driver-top3-list">
-        ${cat.circuitos.map((c, i) => `<li><strong>${i + 1}</strong> ${esc(c.pista)} <span class="driver-top3-value">${esc(String(c.valor))}</span></li>`).join('')}
-      </ul>
-    </div>`).join('');
-
-  const itemsHtml = byCircuito.map(circ => {
-    const s = circ.stats;
-    return accItemHtml({
-      name: esc(circ.pista),
-      meta: `${s.corridas} ${pl(s.corridas, t.tabs.raceSingular, t.tabs.racePlural)}`,
-      miniStats: miniStatsHtml(s),
-      bodyHtml: racesListHtml(circ.rows),
-      nested: false
-    });
-  });
-  const rest = itemsHtml.slice(CIRCUITS_SHOWN);
-  const listHtml = itemsHtml.slice(0, CIRCUITS_SHOWN).join('') + (rest.length
-    ? `<button type="button" class="btn driver-show-all" id="showAllCircuits">${esc(t.tabs.showAll)} (${itemsHtml.length})</button><div hidden>${rest.join('')}</div>`
-    : '');
-
-  container.innerHTML = `
-    ${top3Html ? `<div class="driver-top3-title">${esc(t.circuitsTab.top3Title)}</div><div class="driver-top3-grid">${top3Html}</div>` : ''}
-    ${listHtml}`;
+function renderMap() {
+  TrackMap.render(byCircuito, t, { esc, races: racesListHtml, lang: SiteLang.get() === 'en' ? 'en' : 'pt-BR' });
 }
 
 // ---------------------------------------------
@@ -1063,7 +1034,6 @@ function computeAll() {
   byAno = DriverData.computeByAno(filtered);
   byLiga = DriverData.computeByLiga(filtered);
   byCircuito = DriverData.computeByCircuito(filtered);
-  top3Circuitos = DriverData.computeTop3Circuitos(byCircuito);
   byEquipe = DriverData.computeByEquipe(filtered);
   bySimulador = DriverData.computeBySimulador(filtered);
   startStats = DriverData.computeStartStats(filtered);
@@ -1077,7 +1047,7 @@ function renderAll() {
   renderTimeline();
   renderAnosTab();
   renderLigasTab();
-  renderCircuitosTab();
+  renderMap();
   renderSidebarAdvanced();
   renderRecordes();
   renderTeamStart();
@@ -1117,6 +1087,8 @@ async function init() {
       el.dataset.i18n = 'tabs.error';
       el.textContent = t.tabs.error;
     });
+    document.querySelector('.mapa-intro').textContent = t.tabs.error;
+    document.querySelectorAll('.mapa-corpo, .mapa-regioes').forEach(el => { el.hidden = true; });
     // Sem dados, nada de gráfico vazio nem de zeros clicáveis
     document.querySelector('.driver-chart-card').hidden = true;
     document.getElementById('chartData').hidden = true;
@@ -1137,19 +1109,17 @@ function applyTranslations() {
   SiteLang.apply();
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
   document.querySelector('.driver-tabs').setAttribute('aria-label', t.tabs.label);
+  document.querySelector('.mapa-regioes').setAttribute('aria-label', t.map.regionsLabel);
   if (!dataLoaded) return;
   // Trocar o idioma não fecha o que o visitante já abriu
   const items = () => [...document.querySelectorAll('.driver-acc-item')];
   const wasOpen = items().map(el => el.classList.contains('open'));
-  const showedAll = document.getElementById('tabCircuitos').children.length > 0 && !document.getElementById('showAllCircuits');
   renderFilterBar();
   renderAll();
   items().forEach((el, i) => {
     el.classList.toggle('open', !!wasOpen[i]);
     el.querySelector('[data-acc-toggle]').setAttribute('aria-expanded', String(!!wasOpen[i]));
   });
-  const showAll = document.getElementById('showAllCircuits');
-  if (showedAll && showAll) { showAll.nextElementSibling.hidden = false; showAll.remove(); }
 }
 
 const langToggleBtn = document.getElementById('lang-toggle');
@@ -1228,15 +1198,6 @@ document.addEventListener('click', (e) => {
   }
 
   if (e.target.closest('#statModalSortBtn')) { toggleStatSort(); return; }
-
-  const showAll = e.target.closest('#showAllCircuits');
-  if (showAll) {
-    const rest = showAll.nextElementSibling;
-    rest.hidden = false;
-    showAll.remove();
-    rest.querySelector('button').focus();
-    return;
-  }
 
   const modalRace = e.target.closest('[data-modal-idx]');
   if (modalRace) { openRaceModal(currentModalRaces[Number(modalRace.dataset.modalIdx)]); return; }
